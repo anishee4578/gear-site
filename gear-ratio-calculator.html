@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear Ratio Calculator: Single and Multi-Stage</title>
+<meta name="description" content="Free gear ratio calculator for single and multi-stage gear trains. Get overall ratio, output speed, output torque and power, with the formulas shown.">
+<style>
+  :root {
+    --paper: #f3f5f6;
+    --panel: #ffffff;
+    --ink: #17232e;
+    --muted: #55636f;
+    --line: #c9d2d9;
+    --accent: #0e5c73;
+    --accent-soft: #e3eef2;
+    --warn: #9a3412;
+    --warn-soft: #fdf0e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f171d;
+      --panel: #16212a;
+      --ink: #e7edf1;
+      --muted: #9fb0bc;
+      --line: #2c3b47;
+      --accent: #6cc3dc;
+      --accent-soft: #1b2e38;
+      --warn: #f2a97a;
+      --warn-soft: #2e2018;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    padding: 24px 16px 64px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1, h2 {
+    font-family: "Iowan Old Style", Georgia, "Times New Roman", serif;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  h1 { font-size: 2rem; margin: 8px 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  a { color: var(--accent); }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 24px;
+  }
+  .panel h2 { margin-top: 0; font-size: 1.1rem; }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .stage:first-of-type { border-top: 0; }
+  .stage-name { font-weight: 600; padding-bottom: 8px; }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"] {
+    width: 100%;
+    font: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 10px;
+  }
+  input[type="number"]:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 14px;
+  }
+  button:hover { border-color: var(--accent); }
+  .btn-primary { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+  .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+  .conditions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+
+  #message {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    display: none;
+  }
+
+  .results { margin-top: 24px; }
+  .big {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 4px;
+  }
+  .big .num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .big .cap { color: var(--muted); }
+  dl.out {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    margin: 16px 0 0;
+  }
+  dl.out dt, dl.out dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.out dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .table-wrap { overflow-x: auto; }
+
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin: 0 0 12px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  ul { padding-left: 1.2rem; max-width: 68ch; }
+  li { margin-bottom: 6px; }
+  .disclaimer {
+    margin-top: 40px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 560px) {
+    .stage { grid-template-columns: 1fr 1fr; }
+    .stage-name { grid-column: 1 / -1; padding-bottom: 0; }
+    .conditions { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">Gear and Gearbox Design Tools</a></p>
+  <h1>Gear ratio calculator</h1>
+  <p class="lede">Work out the ratio, output speed, output torque and power for a single gear pair or a multi-stage gear train.</p>
+
+  <section class="panel" aria-labelledby="inputs-h">
+    <h2 id="inputs-h">Gear stages</h2>
+    <p class="hint" style="margin-top:0">For each stage, enter the number of teeth on the driving gear (pinion) and on the driven gear. Stage 1 is closest to the input.</p>
+    <div id="stages"></div>
+    <div class="row-actions">
+      <button type="button" id="add-stage">Add stage</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+
+    <div class="conditions">
+      <div>
+        <label for="rpm">Input speed (rpm)</label>
+        <input type="number" id="rpm" value="1450" min="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="torque">Input torque (N·m)</label>
+        <input type="number" id="torque" value="100" min="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="eff">Efficiency per stage (%)</label>
+        <input type="number" id="eff" value="98" min="1" max="100" step="any" inputmode="decimal">
+        <p class="hint">Typical for a spur or helical pair: 97 to 99%.</p>
+      </div>
+    </div>
+    <div id="message" role="alert"></div>
+  </section>
+
+  <section class="results" aria-live="polite" aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+    <div class="big">
+      <div class="num" id="r-ratio">–</div>
+      <div class="cap" id="r-kind">Overall gear ratio (input : output)</div>
+    </div>
+    <dl class="out">
+      <dt>Output speed</dt><dd id="r-speed">–</dd>
+      <dt>Output torque (after losses)</dt><dd id="r-torque">–</dd>
+      <dt>Overall efficiency</dt><dd id="r-eff">–</dd>
+      <dt>Input power</dt><dd id="r-pin">–</dd>
+      <dt>Output power</dt><dd id="r-pout">–</dd>
+      <dt>Power lost as heat</dt><dd id="r-loss">–</dd>
+    </dl>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stage</th><th class="n">Ratio</th><th class="n">Speed out (rpm)</th></tr></thead>
+        <tbody id="stage-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2>How it is calculated</h2>
+  <p>The ratio of one stage is the number of teeth on the driven gear divided by the number of teeth on the driving gear. For a gear train, multiply the stage ratios together.</p>
+  <div class="formula">Stage ratio    i = z_driven / z_driving
+Overall ratio  i_total = i1 × i2 × … × in
+Output speed   n_out = n_in / i_total
+Output torque  T_out = T_in × i_total × η_total
+Overall η      η_total = η_stage ^ number of stages
+Power (kW)     P = T × n / 9549     (T in N·m, n in rpm)</div>
+  <p>A ratio above 1 is a reduction: the output turns slower and carries more torque. A ratio below 1 is an overdrive: the output turns faster with less torque.</p>
+
+  <h2>Worked example</h2>
+  <p>A motor turns at 1450 rpm and delivers 100 N·m. It drives a pinion with 20 teeth that meshes with a gear with 60 teeth. Efficiency per stage is 98%.</p>
+  <div class="formula">i = 60 / 20 = 3
+n_out = 1450 / 3 = 483.3 rpm
+T_out = 100 × 3 × 0.98 = 294 N·m
+P_in = 100 × 1450 / 9549 = 15.18 kW
+P_out = 15.18 × 0.98 = 14.88 kW</div>
+  <p>Enter these values above and the results should match.</p>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><strong>Counting idler gears.</strong> An idler gear between two gears reverses the direction of rotation but does not change the ratio. Leave it out of the calculation.</li>
+    <li><strong>Mixing up driving and driven.</strong> Put the input-side gear in the first box and the output-side gear in the second. Swapping them gives the inverse ratio.</li>
+    <li><strong>Using pitch diameters from different modules.</strong> Two gears must have the same module (or diametral pitch) to mesh. Use tooth counts for the ratio, not diameters measured from different gears.</li>
+    <li><strong>Ignoring losses.</strong> Real gears lose some power as heat. Output torque is lower than input torque times the ratio. Use the efficiency box to account for it.</li>
+    <li><strong>Treating a worm gear like a spur gear.</strong> The ratio of a worm pair is the number of gear teeth divided by the number of worm starts, and its efficiency is usually much lower. This tool is for gears with parallel or fixed axes where each gear has a tooth count.</li>
+  </ul>
+
+  <div class="disclaimer">
+    Results are estimates for learning and preliminary sizing. They do not check tooth strength, bearing loads or thermal limits. Verify any safety-critical or production design with the relevant standards and a qualified engineer.
+  </div>
+</main>
+
+<script>
+(function () {
+  var DEFAULT_STAGES = [{ z1: 20, z2: 60 }];
+  var stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+
+  var el = function (id) { return document.getElementById(id); };
+  var stagesEl = el('stages');
+  var messageEl = el('message');
+
+  function fmt(x, maxDec) {
+    if (!isFinite(x)) { return '–'; }
+    return x.toLocaleString('en-US', { maximumFractionDigits: maxDec });
+  }
+
+  function renderStages() {
+    var html = '';
+    stages.forEach(function (s, i) {
+      html += '<div class="stage">' +
+        '<div class="stage-name">Stage ' + (i + 1) + '</div>' +
+        '<div><label for="z1-' + i + '">Driving gear teeth</label>' +
+        '<input type="number" id="z1-' + i + '" data-i="' + i + '" data-k="z1" value="' + s.z1 + '" min="1" step="1" inputmode="numeric"></div>' +
+        '<div><label for="z2-' + i + '">Driven gear teeth</label>' +
+        '<input type="number" id="z2-' + i + '" data-i="' + i + '" data-k="z2" value="' + s.z2 + '" min="1" step="1" inputmode="numeric"></div>' +
+        '<div>' + (stages.length > 1 ? '<button type="button" data-remove="' + i + '" aria-label="Remove stage ' + (i + 1) + '">Remove</button>' : '') + '</div>' +
+        '</div>';
+    });
+    stagesEl.innerHTML = html;
+  }
+
+  function showMessage(text) {
+    if (text) {
+      messageEl.textContent = text;
+      messageEl.style.display = 'block';
+    } else {
+      messageEl.textContent = '';
+      messageEl.style.display = 'none';
+    }
+  }
+
+  function clearResults() {
+    ['r-ratio', 'r-speed', 'r-torque', 'r-eff', 'r-pin', 'r-pout', 'r-loss'].forEach(function (id) {
+      el(id).textContent = '–';
+    });
+    el('r-kind').textContent = 'Overall gear ratio (input : output)';
+    el('stage-table').innerHTML = '';
+  }
+
+  function calculate() {
+    var rpm = parseFloat(el('rpm').value);
+    var torque = parseFloat(el('torque').value);
+    var effPct = parseFloat(el('eff').value);
+
+    for (var i = 0; i < stages.length; i++) {
+      var z1 = stages[i].z1, z2 = stages[i].z2;
+      if (!(z1 > 0) || !(z2 > 0)) {
+        showMessage('Enter a tooth count above zero for every gear in stage ' + (i + 1) + '.');
+        clearResults();
+        return;
+      }
+    }
+    if (!(rpm >= 0) || isNaN(rpm)) {
+      showMessage('Enter an input speed of zero or more.');
+      clearResults();
+      return;
+    }
+    if (!(torque >= 0) || isNaN(torque)) {
+      showMessage('Enter an input torque of zero or more.');
+      clearResults();
+      return;
+    }
+    if (!(effPct > 0 && effPct <= 100) || isNaN(effPct)) {
+      showMessage('Enter an efficiency between 1 and 100 percent.');
+      clearResults();
+      return;
+    }
+
+    var notes = [];
+    stages.forEach(function (s, idx) {
+      if (s.z1 % 1 !== 0 || s.z2 % 1 !== 0) {
+        notes.push('Tooth counts should be whole numbers (check stage ' + (idx + 1) + ').');
+      } else if (s.z1 < 12 || s.z2 < 12) {
+        notes.push('Stage ' + (idx + 1) + ' has fewer than 12 teeth, which may cause undercut in a standard involute gear.');
+      }
+    });
+    showMessage(notes.length ? notes[0] : '');
+
+    var total = 1;
+    var speed = rpm;
+    var rows = '';
+    stages.forEach(function (s, idx) {
+      var ratio = s.z2 / s.z1;
+      total *= ratio;
+      speed = speed / ratio;
+      rows += '<tr><td>Stage ' + (idx + 1) + ' (' + s.z2 + ' / ' + s.z1 + ')</td>' +
+              '<td class="n">' + fmt(ratio, 4) + '</td>' +
+              '<td class="n">' + fmt(speed, 2) + '</td></tr>';
+    });
+
+    var etaTotal = Math.pow(effPct / 100, stages.length);
+    var outTorque = torque * total * etaTotal;
+    var pin = torque * rpm / 9549;
+    var pout = pin * etaTotal;
+
+    el('r-ratio').textContent = fmt(total, 4) + ' : 1';
+    el('r-kind').textContent = total > 1 ? 'Overall gear ratio: reduction (slower output, more torque)'
+      : total < 1 ? 'Overall gear ratio: overdrive (faster output, less torque)'
+      : 'Overall gear ratio: 1 to 1';
+    el('r-speed').textContent = fmt(speed, 2) + ' rpm';
+    el('r-torque').textContent = fmt(outTorque, 2) + ' N·m';
+    el('r-eff').textContent = fmt(etaTotal * 100, 2) + ' %';
+    el('r-pin').textContent = fmt(pin, 3) + ' kW';
+    el('r-pout').textContent = fmt(pout, 3) + ' kW';
+    el('r-loss').textContent = fmt(pin - pout, 3) + ' kW';
+    el('stage-table').innerHTML = rows;
+  }
+
+  stagesEl.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.k) {
+      stages[+t.dataset.i][t.dataset.k] = parseFloat(t.value);
+      calculate();
+    }
+  });
+
+  stagesEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.remove !== undefined) {
+      stages.splice(+t.dataset.remove, 1);
+      renderStages();
+      calculate();
+    }
+  });
+
+  el('add-stage').addEventListener('click', function () {
+    if (stages.length >= 6) {
+      showMessage('This calculator supports up to 6 stages.');
+      return;
+    }
+    stages.push({ z1: 20, z2: 40 });
+    renderStages();
+    calculate();
+  });
+
+  el('reset').addEventListener('click', function () {
+    stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+    el('rpm').value = 1450;
+    el('torque').value = 100;
+    el('eff').value = 98;
+    renderStages();
+    calculate();
+  });
+
+  ['rpm', 'torque', 'eff'].forEach(function (id) {
+    el(id).addEventListener('input', calculate);
+  });
+
+  renderStages();
+  calculate();
+})();
+</script>
+</body>
+</html>
