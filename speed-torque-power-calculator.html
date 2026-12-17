@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed, Torque and Power Calculator (kW, N·m, rpm)</title>
+<meta name="description" content="Free calculator for the relationship between power, torque and speed. Find kW, N·m or rpm from the other two, with hp, PS and lbf·ft units and the formulas shown.">
+<style>
+  :root {
+    --paper: #f3f5f6; --panel: #ffffff; --ink: #17232e; --muted: #55636f; --line: #c9d2d9;
+    --accent: #0e5c73; --accent-soft: #e3eef2; --warn: #9a3412; --warn-soft: #fdf0e8; --solved: #e3eef2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f171d; --panel: #16212a; --ink: #e7edf1; --muted: #9fb0bc; --line: #2c3b47;
+      --accent: #6cc3dc; --accent-soft: #1b2e38; --warn: #f2a97a; --warn-soft: #2e2018; --solved: #1b2e38;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6; padding: 24px 16px 64px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1, h2 { font-family: "Iowan Old Style", Georgia, "Times New Roman", serif; line-height: 1.2; font-weight: 700; }
+  h1 { font-size: 2rem; margin: 8px 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  a { color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-top: 24px; }
+  .panel h2 { margin-top: 0; font-size: 1.1rem; }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"], select {
+    width: 100%; font: inherit; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  }
+  input[type="number"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  input[readonly] { background: var(--solved); border-color: var(--accent); font-weight: 700; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 7rem 1fr 9rem; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
+  .row.first { border-top: 0; }
+  .row .name { font-weight: 600; padding-bottom: 8px; }
+  .pick { margin-bottom: 8px; max-width: 18rem; }
+  .eff { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); max-width: 18rem; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+  #message { margin-top: 16px; padding: 10px 12px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); display: none; }
+  button {
+    font: inherit; cursor: pointer; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; margin-top: 12px;
+  }
+  button:hover { border-color: var(--accent); }
+  .big { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; margin-top: 24px; }
+  .big .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .big .cap { color: var(--muted); }
+  dl.out { display: grid; grid-template-columns: 1fr auto; margin: 16px 0 0; }
+  dl.out dt, dl.out dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.out dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; overflow-x: auto; white-space: pre;
+  }
+  ul { padding-left: 1.2rem; max-width: 68ch; }
+  li { margin-bottom: 6px; }
+  .disclaimer { margin-top: 40px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.9rem; }
+  @media (max-width: 560px) {
+    .row { grid-template-columns: 1fr 8rem; }
+    .row .name { grid-column: 1 / -1; padding-bottom: 0; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">Gear and Gearbox Design Tools</a></p>
+  <h1>Speed, torque and power calculator</h1>
+  <p class="lede">Find power, torque or speed when you know the other two. Works in kW, hp, N·m, lbf·ft, rpm and rad/s.</p>
+
+  <section class="panel" aria-labelledby="inputs-h">
+    <h2 id="inputs-h">Inputs</h2>
+    <div class="pick">
+      <label for="mode">What do you want to find?</label>
+      <select id="mode">
+        <option value="power">Power</option>
+        <option value="torque" selected>Torque</option>
+        <option value="speed">Speed</option>
+      </select>
+    </div>
+
+    <div class="row first">
+      <div class="name">Power</div>
+      <div><label for="power">Value</label><input type="number" id="power" value="7.5" step="any" inputmode="decimal"></div>
+      <div><label for="power-unit">Unit</label>
+        <select id="power-unit">
+          <option value="1000" selected>kW</option>
+          <option value="1">W</option>
+          <option value="745.69987">hp (mechanical)</option>
+          <option value="735.49875">PS (metric hp)</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div class="name">Torque</div>
+      <div><label for="torque">Value</label><input type="number" id="torque" value="" step="any" inputmode="decimal"></div>
+      <div><label for="torque-unit">Unit</label>
+        <select id="torque-unit">
+          <option value="1" selected>N·m</option>
+          <option value="1.3558179">lbf·ft</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div class="name">Speed</div>
+      <div><label for="speed">Value</label><input type="number" id="speed" value="1450" step="any" inputmode="decimal"></div>
+      <div><label for="speed-unit">Unit</label>
+        <select id="speed-unit">
+          <option value="rpm" selected>rpm</option>
+          <option value="rads">rad/s</option>
+        </select></div>
+    </div>
+
+    <div class="eff">
+      <label for="eff">Efficiency (%), optional</label>
+      <input type="number" id="eff" value="100" min="1" max="100" step="any" inputmode="decimal">
+      <p class="hint">Use this to see power and torque after losses, for example through a gearbox. 100 means no losses.</p>
+    </div>
+    <div id="message" role="alert"></div>
+    <button type="button" id="reset">Reset</button>
+  </section>
+
+  <section aria-live="polite" aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+    <div class="big">
+      <div class="num" id="r-main">–</div>
+      <div class="cap" id="r-cap">Result</div>
+    </div>
+    <dl class="out">
+      <dt>Power</dt><dd id="r-p-kw">–</dd>
+      <dt></dt><dd id="r-p-hp">–</dd>
+      <dt>Torque</dt><dd id="r-t-nm">–</dd>
+      <dt></dt><dd id="r-t-lb">–</dd>
+      <dt>Speed</dt><dd id="r-n-rpm">–</dd>
+      <dt></dt><dd id="r-n-rad">–</dd>
+      <dt>Power after losses</dt><dd id="r-p-out">–</dd>
+      <dt>Torque after losses (same speed)</dt><dd id="r-t-out">–</dd>
+      <dt>Power lost as heat</dt><dd id="r-loss">–</dd>
+    </dl>
+  </section>
+
+  <h2>How it is calculated</h2>
+  <p>Power is torque multiplied by angular speed. Speed in rpm is first converted to radians per second.</p>
+  <div class="formula">Power (W)       P = T × ω
+Angular speed   ω = 2π × n / 60        (n in rpm, ω in rad/s)
+Torque          T = P / ω
+Speed           ω = P / T
+Shortcut        P (kW) = T (N·m) × n (rpm) / 9549.3
+After losses    P_out = P × η          (η = efficiency as a fraction)</div>
+  <p>Unit conversions used: 1 hp (mechanical) = 745.7 W, 1 PS (metric hp) = 735.5 W, 1 lbf·ft = 1.3558 N·m.</p>
+
+  <h2>Worked example</h2>
+  <p>A 7.5 kW motor turns at 1450 rpm. What is its shaft torque, and what comes out of a gearbox that is 97% efficient?</p>
+  <div class="formula">ω = 2π × 1450 / 60 = 151.84 rad/s
+T = 7500 / 151.84 = 49.39 N·m   (36.43 lbf·ft)
+P_out = 7.5 × 0.97 = 7.275 kW
+Power lost = 7.5 − 7.275 = 0.225 kW as heat</div>
+  <p>Enter 7.5 kW and 1450 rpm, choose "Torque" in the first box, and set efficiency to 97. The results should match.</p>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><strong>Using rpm where rad/s is needed.</strong> The formula P = T × ω needs rad/s. Without conversion, the answer is off by a factor of about 9.55.</li>
+    <li><strong>Mixing up hp units.</strong> Mechanical hp (745.7 W) and metric PS (735.5 W) differ by about 1.4%. Check which one a nameplate uses.</li>
+    <li><strong>Mixing input and output power.</strong> A motor rating is usually the shaft output power, not the electrical input. A gearbox output is lower than its input because of losses.</li>
+    <li><strong>Confusing rated and peak torque.</strong> Use the continuous rated value for sizing, and treat peak or starting torque separately.</li>
+    <li><strong>Forgetting the ratio after a gearbox.</strong> Speed drops and torque rises by the gear ratio. Use the <a href="gear-ratio-calculator.html">gear ratio calculator</a> to find output speed and torque for a gear train.</li>
+  </ul>
+
+  <div class="disclaimer">
+    Results are estimates for learning and preliminary sizing. Always verify safety-critical or production designs against the relevant standards and with a qualified engineer.
+  </div>
+</main>
+
+<script>
+/* ---- pure calculation functions (SI units: W, N·m, rad/s) ---- */
+function rpmToRads(n) { return n * 2 * Math.PI / 60; }
+function radsToRpm(w) { return w * 60 / (2 * Math.PI); }
+function solve(mode, P, T, w) {
+  if (mode === 'power') { return { P: T * w, T: T, w: w }; }
+  if (mode === 'torque') { return { P: P, T: P / w, w: w }; }
+  return { P: P, T: T, w: P / T };
+}
+/* ---- end pure functions ---- */
+
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var fields = { power: 'power', torque: 'torque', speed: 'speed' };
+
+  function fmt(x, d) {
+    if (!isFinite(x)) { return '–'; }
+    return x.toLocaleString('en-US', { maximumFractionDigits: d });
+  }
+  function showMessage(t) {
+    var m = el('message');
+    m.textContent = t || '';
+    m.style.display = t ? 'block' : 'none';
+  }
+  function clearResults() {
+    ['r-main', 'r-p-kw', 'r-p-hp', 'r-t-nm', 'r-t-lb', 'r-n-rpm', 'r-n-rad', 'r-p-out', 'r-t-out', 'r-loss'].forEach(function (id) {
+      el(id).textContent = '–';
+    });
+    el('r-cap').textContent = 'Result';
+  }
+  function applyMode() {
+    var mode = el('mode').value;
+    Object.keys(fields).forEach(function (k) {
+      var inp = el(fields[k]);
+      var solved = (k === mode);
+      inp.readOnly = solved;
+      if (solved) { inp.value = ''; inp.setAttribute('aria-label', k + ' (calculated)'); }
+      else { inp.removeAttribute('aria-label'); }
+    });
+  }
+  function readSI() {
+    var pu = parseFloat(el('power-unit').value);
+    var tu = parseFloat(el('torque-unit').value);
+    var su = el('speed-unit').value;
+    var p = parseFloat(el('power').value);
+    var t = parseFloat(el('torque').value);
+    var s = parseFloat(el('speed').value);
+    return {
+      P: isNaN(p) ? NaN : p * pu,
+      T: isNaN(t) ? NaN : t * tu,
+      w: isNaN(s) ? NaN : (su === 'rpm' ? rpmToRads(s) : s)
+    };
+  }
+  function calculate() {
+    var mode = el('mode').value;
+    var v = readSI();
+    var effPct = parseFloat(el('eff').value);
+    var need = { power: ['T', 'w'], torque: ['P', 'w'], speed: ['P', 'T'] }[mode];
+    var labels = { P: 'power', T: 'torque', w: 'speed' };
+
+    for (var i = 0; i < need.length; i++) {
+      var key = need[i];
+      if (isNaN(v[key])) {
+        showMessage('Enter a value for ' + labels[key] + '.');
+        clearResults();
+        return;
+      }
+      if (!(v[key] > 0)) {
+        showMessage('Enter a ' + labels[key] + ' value above zero.');
+        clearResults();
+        return;
+      }
+    }
+    if (isNaN(effPct) || !(effPct > 0 && effPct <= 100)) {
+      showMessage('Enter an efficiency between 1 and 100 percent.');
+      clearResults();
+      return;
+    }
+    showMessage('');
+
+    var r = solve(mode, v.P, v.T, v.w);
+    var pu = parseFloat(el('power-unit').value);
+    var tu = parseFloat(el('torque-unit').value);
+    var su = el('speed-unit').value;
+    var puName = el('power-unit').options[el('power-unit').selectedIndex].text;
+    var tuName = el('torque-unit').options[el('torque-unit').selectedIndex].text;
+
+    if (mode === 'power') {
+      el('power').value = +(r.P / pu).toPrecision(8);
+      el('r-main').textContent = fmt(r.P / pu, 4) + ' ' + puName;
+      el('r-cap').textContent = 'Power';
+    } else if (mode === 'torque') {
+      el('torque').value = +(r.T / tu).toPrecision(8);
+      el('r-main').textContent = fmt(r.T / tu, 3) + ' ' + tuName;
+      el('r-cap').textContent = 'Torque';
+    } else {
+      var sv = su === 'rpm' ? radsToRpm(r.w) : r.w;
+      el('speed').value = +sv.toPrecision(8);
+      el('r-main').textContent = fmt(sv, 3) + ' ' + (su === 'rpm' ? 'rpm' : 'rad/s');
+      el('r-cap').textContent = 'Speed';
+    }
+
+    var eta = effPct / 100;
+    var pOut = r.P * eta;
+    el('r-p-kw').textContent = fmt(r.P / 1000, 4) + ' kW';
+    el('r-p-hp').textContent = fmt(r.P / 745.69987, 3) + ' hp  /  ' + fmt(r.P / 735.49875, 3) + ' PS';
+    el('r-t-nm').textContent = fmt(r.T, 3) + ' N·m';
+    el('r-t-lb').textContent = fmt(r.T / 1.3558179, 3) + ' lbf·ft';
+    el('r-n-rpm').textContent = fmt(radsToRpm(r.w), 3) + ' rpm';
+    el('r-n-rad').textContent = fmt(r.w, 3) + ' rad/s';
+    el('r-p-out').textContent = fmt(pOut / 1000, 4) + ' kW';
+    el('r-t-out').textContent = fmt(r.T * eta, 3) + ' N·m';
+    el('r-loss').textContent = fmt((r.P - pOut) / 1000, 4) + ' kW';
+  }
+
+  el('mode').addEventListener('change', function () { applyMode(); calculate(); });
+  ['power', 'torque', 'speed', 'eff', 'power-unit', 'torque-unit', 'speed-unit'].forEach(function (id) {
+    el(id).addEventListener('input', calculate);
+    el(id).addEventListener('change', calculate);
+  });
+  el('reset').addEventListener('click', function () {
+    el('mode').value = 'torque';
+    el('power-unit').value = '1000'; el('torque-unit').value = '1'; el('speed-unit').value = 'rpm';
+    el('power').value = 7.5; el('torque').value = ''; el('speed').value = 1450; el('eff').value = 100;
+    applyMode(); calculate();
+  });
+
+  applyMode();
+  calculate();
+})();
+</script>
+</body>
+</html>
