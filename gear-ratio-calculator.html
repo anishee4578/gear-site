@@ -341,8 +341,8 @@ P_out = 15.18 × 0.98 = 14.88 kW</div>
     stages.forEach(function (s, idx) {
       if (s.z1 % 1 !== 0 || s.z2 % 1 !== 0) {
         notes.push('Tooth counts should be whole numbers (check stage ' + (idx + 1) + ').');
-      } else if (s.z1 < 12 || s.z2 < 12) {
-        notes.push('Stage ' + (idx + 1) + ' has fewer than 12 teeth, which may cause undercut in a standard involute gear.');
+      } else if (s.z1 < 17 || s.z2 < 17) {
+        notes.push('Stage ' + (idx + 1) + ' has a gear with fewer than 17 teeth. It will be undercut at a standard 20° pressure angle unless it is profile-shifted.');
       }
     });
     showMessage(notes.length ? notes[0] : '');

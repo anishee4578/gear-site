@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planetary Gear Ratio Calculator (Sun, Ring, Carrier)</title>
+<meta name="description" content="Free planetary gear calculator. Choose which of the sun, ring and carrier is fixed, input and output to get the ratio, speeds, torque and assembly check, with the formulas shown.">
+<style>
+  :root {
+    --paper: #f3f5f6; --panel: #ffffff; --ink: #17232e; --muted: #55636f; --line: #c9d2d9;
+    --accent: #0e5c73; --accent-soft: #e3eef2; --warn: #9a3412; --warn-soft: #fdf0e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f171d; --panel: #16212a; --ink: #e7edf1; --muted: #9fb0bc; --line: #2c3b47;
+      --accent: #6cc3dc; --accent-soft: #1b2e38; --warn: #f2a97a; --warn-soft: #2e2018;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6; padding: 24px 16px 64px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1, h2 { font-family: "Iowan Old Style", Georgia, "Times New Roman", serif; line-height: 1.2; font-weight: 700; }
+  h1 { font-size: 2rem; margin: 8px 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  a { color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-top: 24px; }
+  .panel h2 { margin-top: 0; font-size: 1.1rem; }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"], select {
+    width: 100%; font: inherit; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  }
+  input[type="number"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .block { margin-top: 16px; }
+  .divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+  #message { margin-top: 16px; padding: 10px 12px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); display: none; }
+  #message p { margin: 0 0 6px; }
+  #message p:last-child { margin: 0; }
+  button {
+    font: inherit; cursor: pointer; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; margin-top: 12px;
+  }
+  button:hover { border-color: var(--accent); }
+  .big { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; margin-top: 24px; }
+  .big .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+  .big .cap { color: var(--muted); }
+  dl.out { display: grid; grid-template-columns: 1fr auto; margin: 16px 0 0; }
+  dl.out dt, dl.out dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.out dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  tr.sel td { background: var(--accent-soft); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; overflow-x: auto; white-space: pre;
+  }
+  figure { margin: 16px 0; }
+  figure svg { max-width: 260px; width: 100%; height: auto; display: block; }
+  figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 6px; max-width: 68ch; }
+  ul { padding-left: 1.2rem; max-width: 68ch; }
+  li { margin-bottom: 6px; }
+  .disclaimer { margin-top: 40px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.9rem; }
+  @media (max-width: 560px) {
+    .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">Gear and Gearbox Design Tools</a></p>
+  <h1>Planetary gear ratio calculator</h1>
+  <p class="lede">Choose which of the sun, ring and carrier is fixed, which is the input and which is the output. Get the ratio, member speeds, output torque and an assembly check.</p>
+
+  <section class="panel" aria-labelledby="inputs-h">
+    <h2 id="inputs-h">Gear set</h2>
+    <div class="grid3">
+      <div>
+        <label for="zs">Sun teeth</label>
+        <input type="number" id="zs" value="24" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="zr">Ring teeth (internal)</label>
+        <input type="number" id="zr" value="72" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="np">Number of planets</label>
+        <input type="number" id="np" value="3" min="1" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <p class="hint">Planet teeth are worked out as (ring - sun) / 2, which holds for a simple planetary set with equal module and no profile shift.</p>
+
+    <div class="block">
+      <label for="config">Fixed, input and output members</label>
+      <select id="config">
+        <option value="R-S-C" selected>Ring fixed, sun input, carrier output</option>
+        <option value="R-C-S">Ring fixed, carrier input, sun output</option>
+        <option value="S-R-C">Sun fixed, ring input, carrier output</option>
+        <option value="S-C-R">Sun fixed, carrier input, ring output</option>
+        <option value="C-S-R">Carrier fixed, sun input, ring output</option>
+        <option value="C-R-S">Carrier fixed, ring input, sun output</option>
+      </select>
+    </div>
+
+    <div class="grid3 divider">
+      <div>
+        <label for="rpm">Input speed (rpm)</label>
+        <input type="number" id="rpm" value="1450" min="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="torque">Input torque (N·m)</label>
+        <input type="number" id="torque" value="100" min="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="eff">Efficiency (%)</label>
+        <input type="number" id="eff" value="98" min="1" max="100" step="any" inputmode="decimal">
+        <p class="hint">Typical for one planetary stage: 96 to 99%.</p>
+      </div>
+    </div>
+    <div id="message" role="alert"></div>
+    <button type="button" id="reset">Reset</button>
+  </section>
+
+  <section aria-live="polite" aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+    <div class="big">
+      <div class="num" id="r-ratio">–</div>
+      <div class="cap" id="r-kind">Ratio (input speed : output speed)</div>
+    </div>
+    <dl class="out">
+      <dt>Output speed</dt><dd id="r-out-speed">–</dd>
+      <dt>Output torque (after losses)</dt><dd id="r-out-torque">–</dd>
+      <dt>Planet teeth</dt><dd id="r-zp">–</dd>
+      <dt>Planet speed relative to carrier</dt><dd id="r-planet">–</dd>
+      <dt>Sun speed</dt><dd id="r-ns">–</dd>
+      <dt>Ring speed</dt><dd id="r-nr">–</dd>
+      <dt>Carrier speed</dt><dd id="r-nc">–</dd>
+      <dt>Input power</dt><dd id="r-pin">–</dd>
+      <dt>Power lost as heat</dt><dd id="r-loss">–</dd>
+    </dl>
+    <p class="hint">Speeds are signed: a minus sign means the member turns opposite to the input.</p>
+
+    <h2>All six arrangements for these tooth counts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fixed</th><th>Input</th><th>Output</th><th class="n">Ratio</th><th>Output turns</th></tr></thead>
+        <tbody id="case-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2>Layout of a simple planetary set</h2>
+  <figure>
+    <svg viewBox="0 0 220 200" role="img" aria-label="Diagram of a planetary gear set with a central sun gear, three planet gears on a carrier, and an outer ring gear">
+      <circle cx="110" cy="100" r="73" fill="none" stroke="var(--line)" stroke-width="14"></circle>
+      <circle cx="110" cy="100" r="80" fill="none" stroke="var(--ink)" stroke-width="1.5"></circle>
+      <circle cx="110" cy="100" r="66" fill="none" stroke="var(--ink)" stroke-width="1.5"></circle>
+      <polygon points="110,54 149.8,123 70.2,123" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"></polygon>
+      <circle cx="110" cy="54" r="20" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"></circle>
+      <circle cx="149.8" cy="123" r="20" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"></circle>
+      <circle cx="70.2" cy="123" r="20" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"></circle>
+      <circle cx="110" cy="100" r="26" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"></circle>
+      <g font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle">
+        <text x="110" y="100">S</text>
+        <text x="110" y="54">P</text>
+        <text x="149.8" y="123">P</text>
+        <text x="70.2" y="123">P</text>
+        <text x="167" y="43">R</text>
+        <text x="110" y="143" fill="var(--accent)">C</text>
+      </g>
+    </svg>
+    <figcaption>S = sun, P = planet (three shown), R = ring gear with internal teeth, C = carrier (dashed). The planets are mounted on the carrier and mesh with both the sun and the ring.</figcaption>
+  </figure>
+
+  <h2>How it is calculated</h2>
+  <p>The speeds of the three members are linked by one relation, often called the Willis (or tabular) equation for a simple planetary set:</p>
+  <div class="formula">Z_s × n_s + Z_r × n_r = (Z_s + Z_r) × n_c
+
+n_s = sun speed, n_r = ring speed, n_c = carrier speed
+Z_s = sun teeth, Z_r = ring teeth</div>
+  <p>Set the fixed member's speed to zero, and the equation gives the ratio between the input and output members. The six arrangements are:</p>
+  <div class="formula">Ring fixed,    sun in,     carrier out:  i = 1 + Z_r / Z_s
+Ring fixed,    carrier in, sun out:      i = 1 / (1 + Z_r / Z_s)
+Sun fixed,     ring in,    carrier out:  i = 1 + Z_s / Z_r
+Sun fixed,     carrier in, ring out:     i = 1 / (1 + Z_s / Z_r)
+Carrier fixed, sun in,     ring out:     i = - Z_r / Z_s
+Carrier fixed, ring in,    sun out:      i = - Z_s / Z_r
+
+i = input speed / output speed. A minus sign means reversed direction.
+Planet teeth       Z_p = (Z_r - Z_s) / 2
+Output torque      T_out = T_in × |i| × efficiency
+Planet speed       n_p - n_c = - (n_s - n_c) × Z_s / Z_p
+Assembly check     (Z_s + Z_r) / number of planets = whole number</div>
+
+  <h2>Worked example</h2>
+  <p>A planetary set has a 24-tooth sun and a 72-tooth ring, with 3 planets. The ring is fixed, the sun is the input and the carrier is the output. The input is 1450 rpm and 100 N·m, with 98% efficiency.</p>
+  <div class="formula">Z_p = (72 - 24) / 2 = 24
+i = 1 + 72 / 24 = 4
+Output speed  = 1450 / 4 = 362.5 rpm, same direction as input
+Output torque = 100 × 4 × 0.98 = 392 N·m
+Planet speed relative to the carrier = -(1450 - 362.5) × 24 / 24 = -1087.5 rpm
+Assembly: (24 + 72) / 3 = 32, a whole number, so 3 planets fit</div>
+  <p>These are the values already entered above, so the results should match.</p>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><strong>Mixing up which member is fixed.</strong> The same gear set gives ratios from about 1.3 to 4 or more just by changing the fixed member. Check the dropdown matches your drawing.</li>
+    <li><strong>Including the planet teeth in the ratio.</strong> The planets act as idlers, so their tooth count does not change the ratio. It matters only for geometry and planet bearing speed.</li>
+    <li><strong>Ignoring direction.</strong> With the carrier fixed, the output turns the opposite way. A minus sign in the results shows this.</li>
+    <li><strong>Forgetting the assembly condition.</strong> For equally spaced planets, (Z_s + Z_r) divided by the number of planets must be a whole number. Otherwise the planets cannot all be assembled.</li>
+    <li><strong>Assuming Z_r = Z_s + 2 × Z_p always holds.</strong> It holds for equal module and no profile shift. With profile-shifted gears, the center distance changes and this check needs revisiting.</li>
+    <li><strong>Treating one set as the whole gearbox.</strong> For a multi-stage planetary gearbox, multiply the ratios of the stages, and apply the efficiency of each.</li>
+  </ul>
+
+  <div class="disclaimer">
+    Results are estimates for learning and preliminary sizing. They do not check tooth strength, planet load sharing, bearing life or thermal limits. Verify any safety-critical or production design with the relevant standards and a qualified engineer.
+  </div>
+</main>
+
+<script>
+/* ---- pure calculation functions ---- */
+var NAMES = { S: 'Sun', R: 'Ring', C: 'Carrier' };
+function coefs(zs, zr) { return { S: zs, R: zr, C: -(zs + zr) }; }
+function ratioFor(zs, zr, inM, outM) {
+  var c = coefs(zs, zr);
+  return -c[outM] / c[inM];
+}
+function memberSpeeds(zs, zr, fixed, inM, outM, nIn) {
+  var ratio = ratioFor(zs, zr, inM, outM);
+  var s = { S: 0, R: 0, C: 0 };
+  s[inM] = nIn;
+  s[outM] = nIn / ratio;
+  s[fixed] = 0;
+  return { ratio: ratio, s: s };
+}
+function planetRelCarrier(zs, zp, ns, nc) { return -(ns - nc) * zs / zp; }
+/* ---- end pure functions ---- */
+
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var CASES = ['R-S-C', 'R-C-S', 'S-R-C', 'S-C-R', 'C-S-R', 'C-R-S'];
+
+  function fmt(x, d) {
+    if (!isFinite(x)) { return '–'; }
+    return x.toLocaleString('en-US', { maximumFractionDigits: d });
+  }
+  function setMessages(list) {
+    var box = el('message');
+    box.innerHTML = '';
+    list.forEach(function (t) {
+      var p = document.createElement('p');
+      p.textContent = t;
+      box.appendChild(p);
+    });
+    box.style.display = list.length ? 'block' : 'none';
+  }
+  function clearResults() {
+    ['r-ratio', 'r-out-speed', 'r-out-torque', 'r-zp', 'r-planet', 'r-ns', 'r-nr', 'r-nc', 'r-pin', 'r-loss'].forEach(function (id) {
+      el(id).textContent = '–';
+    });
+    el('r-kind').textContent = 'Ratio (input speed : output speed)';
+    el('case-table').innerHTML = '';
+  }
+  function direction(r) { return r < 0 ? 'opposite' : 'same direction'; }
+
+  function calculate() {
+    var zs = parseFloat(el('zs').value);
+    var zr = parseFloat(el('zr').value);
+    var np = parseFloat(el('np').value);
+    var nIn = parseFloat(el('rpm').value);
+    var tIn = parseFloat(el('torque').value);
+    var effPct = parseFloat(el('eff').value);
+    var cfg = el('config').value.split('-');
+    var fixed = cfg[0], inM = cfg[1], outM = cfg[2];
+
+    if (!(zs > 0) || !(zr > 0)) { setMessages(['Enter tooth counts above zero for the sun and the ring.']); clearResults(); return; }
+    if (!(zr > zs)) { setMessages(['The ring must have more teeth than the sun.']); clearResults(); return; }
+    if (!(np >= 1)) { setMessages(['Enter at least 1 planet.']); clearResults(); return; }
+    if (isNaN(nIn) || nIn < 0) { setMessages(['Enter an input speed of zero or more.']); clearResults(); return; }
+    if (isNaN(tIn) || tIn < 0) { setMessages(['Enter an input torque of zero or more.']); clearResults(); return; }
+    if (isNaN(effPct) || !(effPct > 0 && effPct <= 100)) { setMessages(['Enter an efficiency between 1 and 100 percent.']); clearResults(); return; }
+
+    var warn = [];
+    var whole = (zs % 1 === 0) && (zr % 1 === 0) && (np % 1 === 0);
+    if (!whole) { warn.push('Tooth counts and the number of planets should be whole numbers.'); }
+    var zp = (zr - zs) / 2;
+    if (whole && (zr - zs) % 2 !== 0) {
+      warn.push('Ring minus sun is odd, so the planet would need ' + fmt(zp, 1) + ' teeth. A simple planetary set needs ring minus sun to be even.');
+    }
+    if (whole) {
+      var asm = (zs + zr) / np;
+      if (asm % 1 !== 0) {
+        warn.push('Assembly condition not met: (sun + ring) / planets = ' + fmt(asm, 2) + ', which is not a whole number. ' + np + ' equally spaced planets will not assemble.');
+      }
+    }
+    if (zs < 17 || (zp > 0 && zp < 17)) {
+      warn.push('A gear with fewer than 17 teeth will be undercut at a standard 20° pressure angle unless it is profile-shifted.');
+    }
+    setMessages(warn);
+
+    var m = memberSpeeds(zs, zr, fixed, inM, outM, nIn);
+    var ratio = m.ratio, s = m.s;
+    var eta = effPct / 100;
+    var pIn = tIn * nIn / 9549.297;
+    var absR = Math.abs(ratio);
+
+    el('r-ratio').textContent = fmt(ratio, 4) + ' : 1';
+    el('r-kind').textContent = (absR > 1 ? 'Reduction' : (absR < 1 ? 'Overdrive' : 'One to one')) +
+      ', output turns ' + direction(ratio) + ' (input speed : output speed)';
+    el('r-out-speed').textContent = fmt(s[outM], 3) + ' rpm';
+    el('r-out-torque').textContent = fmt(tIn * absR * eta, 3) + ' N·m';
+    el('r-zp').textContent = fmt(zp, 2);
+    el('r-planet').textContent = fmt(planetRelCarrier(zs, zp, s.S, s.C), 3) + ' rpm';
+    el('r-ns').textContent = fmt(s.S, 3) + ' rpm';
+    el('r-nr').textContent = fmt(s.R, 3) + ' rpm';
+    el('r-nc').textContent = fmt(s.C, 3) + ' rpm';
+    el('r-pin').textContent = fmt(pIn, 3) + ' kW';
+    el('r-loss').textContent = fmt(pIn * (1 - eta), 3) + ' kW';
+
+    var rows = '';
+    CASES.forEach(function (k) {
+      var p = k.split('-');
+      var r = ratioFor(zs, zr, p[1], p[2]);
+      rows += '<tr' + (k === el('config').value ? ' class="sel"' : '') + '><td>' + NAMES[p[0]] + '</td><td>' + NAMES[p[1]] +
+        '</td><td>' + NAMES[p[2]] + '</td><td class="n">' + fmt(r, 4) + '</td><td>' + direction(r) + '</td></tr>';
+    });
+    el('case-table').innerHTML = rows;
+  }
+
+  ['zs', 'zr', 'np', 'rpm', 'torque', 'eff', 'config'].forEach(function (id) {
+    el(id).addEventListener('input', calculate);
+    el(id).addEventListener('change', calculate);
+  });
+  el('reset').addEventListener('click', function () {
+    el('zs').value = 24; el('zr').value = 72; el('np').value = 3;
+    el('config').value = 'R-S-C';
+    el('rpm').value = 1450; el('torque').value = 100; el('eff').value = 98;
+    calculate();
+  });
+  calculate();
+})();
+</script>
+</body>
+</html>
