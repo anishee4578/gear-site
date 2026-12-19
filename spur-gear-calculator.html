@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spur Gear Calculator: Dimensions, Center Distance, Profile Shift</title>
+<meta name="description" content="Free external spur gear calculator. Get pitch, base, tip and root diameters, tooth thickness, working center distance, contact ratio and undercut checks, with profile shift and the formulas shown.">
+<style>
+  :root {
+    --paper: #f3f5f6; --panel: #ffffff; --ink: #17232e; --muted: #55636f; --line: #c9d2d9;
+    --accent: #0e5c73; --accent-soft: #e3eef2; --warn: #9a3412; --warn-soft: #fdf0e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f171d; --panel: #16212a; --ink: #e7edf1; --muted: #9fb0bc; --line: #2c3b47;
+      --accent: #6cc3dc; --accent-soft: #1b2e38; --warn: #f2a97a; --warn-soft: #2e2018;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6; padding: 24px 16px 64px;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1, h2 { font-family: "Iowan Old Style", Georgia, "Times New Roman", serif; line-height: 1.2; font-weight: 700; }
+  h1 { font-size: 2rem; margin: 8px 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .lede { color: var(--muted); font-size: 1.05rem; }
+  a { color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-top: 24px; }
+  .panel h2 { margin-top: 0; font-size: 1.1rem; }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"] {
+    width: 100%; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  }
+  input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+  details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  #message { margin-top: 16px; padding: 10px 12px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); display: none; }
+  #message p { margin: 0 0 6px; }
+  #message p:last-child { margin: 0; }
+  button {
+    font: inherit; cursor: pointer; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; margin-top: 12px;
+  }
+  button:hover { border-color: var(--accent); }
+  .big { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; margin-top: 24px; }
+  .big .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+  .big .cap { color: var(--muted); }
+  dl.out { display: grid; grid-template-columns: 1fr auto; margin: 16px 0 0; }
+  dl.out dt, dl.out dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.out dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .table-wrap { overflow-x: auto; }
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; overflow-x: auto; white-space: pre;
+  }
+  ul { padding-left: 1.2rem; max-width: 68ch; }
+  li { margin-bottom: 6px; }
+  .disclaimer { margin-top: 40px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.9rem; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">Gear and Gearbox Design Tools</a></p>
+  <h1>Spur gear calculator</h1>
+  <p class="lede">Dimensions for an external spur gear pair: diameters, tooth thickness, working center distance and contact ratio, with profile shift and undercut checks.</p>
+
+  <section class="panel" aria-labelledby="inputs-h">
+    <h2 id="inputs-h">Gear pair</h2>
+    <div class="grid">
+      <div>
+        <label for="m">Module m (mm)</label>
+        <input type="number" id="m" value="2" min="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="z1">Pinion teeth z₁</label>
+        <input type="number" id="z1" value="20" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="z2">Gear teeth z₂</label>
+        <input type="number" id="z2" value="50" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="alpha">Pressure angle α (°)</label>
+        <input type="number" id="alpha" value="20" min="1" step="any" inputmode="decimal">
+      </div>
+    </div>
+    <div class="grid3 divider">
+      <div>
+        <label for="x1">Profile shift x₁</label>
+        <input type="number" id="x1" value="0" step="any" inputmode="decimal">
+      </div>
+      <div>
+        <label for="x2">Profile shift x₂</label>
+        <input type="number" id="x2" value="0" step="any" inputmode="decimal">
+        <p class="hint">Profile shift is in units of the module. Leave at 0 for standard gears.</p>
+      </div>
+    </div>
+    <details>
+      <summary>Tooth profile settings</summary>
+      <div class="grid3" style="margin-top:12px">
+        <div>
+          <label for="ha">Addendum coefficient h*a</label>
+          <input type="number" id="ha" value="1" min="0" step="any" inputmode="decimal">
+        </div>
+        <div>
+          <label for="c">Clearance coefficient c*</label>
+          <input type="number" id="c" value="0.25" min="0" step="any" inputmode="decimal">
+        </div>
+      </div>
+      <p class="hint">Standard values are 1 and 0.25 for a 20° full-depth tooth. Some standards use c* = 0.2 or 0.3.</p>
+    </details>
+    <div id="message" role="alert"></div>
+    <button type="button" id="reset">Reset</button>
+  </section>
+
+  <section aria-live="polite" aria-labelledby="results-h">
+    <h2 id="results-h">Results</h2>
+    <div class="big">
+      <div class="num" id="r-aw">–</div>
+      <div class="cap" id="r-aw-cap">Working center distance</div>
+    </div>
+    <dl class="out">
+      <dt>Gear ratio u = z₂ / z₁</dt><dd id="r-u">–</dd>
+      <dt>Standard center distance a</dt><dd id="r-a">–</dd>
+      <dt>Working pressure angle α<sub>w</sub></dt><dd id="r-aw-ang">–</dd>
+      <dt>Center distance modification y</dt><dd id="r-y">–</dd>
+      <dt>Circular pitch p</dt><dd id="r-p">–</dd>
+      <dt>Base pitch p<sub>b</sub></dt><dd id="r-pb">–</dd>
+      <dt>Transverse contact ratio ε<sub>α</sub></dt><dd id="r-eps">–</dd>
+      <dt>Diametral pitch equivalent</dt><dd id="r-dp">–</dd>
+    </dl>
+
+    <h2>Gear data</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dimension</th><th class="n">Pinion (1)</th><th class="n">Gear (2)</th></tr></thead>
+        <tbody id="gear-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2>How it is calculated</h2>
+  <p>All lengths are in millimeters and angles are in degrees. The formulas follow the usual involute spur gear relations (for example, ISO 21771 and standard gear handbooks).</p>
+  <div class="formula">Pitch diameter       d  = m × z
+Base diameter        d_b = d × cos α
+Standard center dist a  = m × (z₁ + z₂) / 2
+Circular pitch       p  = π × m
+Base pitch           p_b = π × m × cos α
+
+Working pressure angle (from profile shifts):
+  inv α_w = inv α + 2 × tan α × (x₁ + x₂) / (z₁ + z₂)
+  inv α   = tan α − α (α in radians)
+Working center dist  a_w = a × cos α / cos α_w
+Center dist. modification y = (a_w − a) / m
+Tip height reduction k  = (x₁ + x₂) − y
+
+Tip diameter         d_a = d + 2 × m × (h*a + x − k)
+Root diameter        d_f = d − 2 × m × (h*a + c* − x)
+Tooth thickness (pitch circle, arc)  s = m × (π/2 + 2 × x × tan α)
+Tip thickness        s_a = d_a × [ (π/2 + 2 x tan α)/z + inv α − inv α_a ]
+  where cos α_a = d_b / d_a
+
+Contact ratio  ε_α = [ √(r_a1² − r_b1²) + √(r_a2² − r_b2²) − a_w × sin α_w ] / (π × m × cos α)
+
+Minimum shift to avoid undercut  x_min = h*a − z × sin²α / 2</div>
+
+  <h2>Worked example</h2>
+  <p>Module 2 mm, pinion 20 teeth, gear 50 teeth, 20° pressure angle, no profile shift. The calculator is already set to these values, so the results should match.</p>
+  <div class="formula">Pitch diameters   d₁ = 40.000 mm,  d₂ = 100.000 mm
+Base diameters    d_b1 = 37.588 mm,  d_b2 = 93.969 mm
+Tip diameters     d_a1 = 44.000 mm,  d_a2 = 104.000 mm
+Root diameters    d_f1 = 35.000 mm,  d_f2 = 95.000 mm
+Center distance   a = 2 × (20 + 50) / 2 = 70.000 mm
+Circular pitch    p = 6.283 mm,  base pitch p_b = 5.904 mm
+Contact ratio     ε_α = 1.656</div>
+  <p>To see profile shift at work, set x₁ to 0.3 and leave x₂ at 0. The working center distance rises to 70.582 mm, the working pressure angle to 21.261°, and the pinion tip diameter to 45.164 mm.</p>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><strong>Using different modules.</strong> Two gears must have the same module (and pressure angle) to mesh. This calculator uses one module for the pair.</li>
+    <li><strong>Mixing up module and diametral pitch.</strong> Diametral pitch (teeth per inch) is 25.4 divided by the module. The result list shows the equivalent.</li>
+    <li><strong>Using tip diameter for center distance.</strong> Center distance comes from the pitch diameters (or the working pitch diameters with profile shift), not from the outside diameters.</li>
+    <li><strong>Ignoring profile shift when comparing designs.</strong> A shifted pair has a different working center distance and working pressure angle, even though the module and tooth counts are the same.</li>
+    <li><strong>Ignoring undercut.</strong> A standard 20° gear with fewer than about 17 teeth is undercut unless it is profile-shifted. The checks above flag this.</li>
+    <li><strong>Chordal vs arc thickness.</strong> The thickness shown here is the arc thickness on the pitch circle. Measurement over pins or a caliper needs chordal thickness or span measurement, which this tool does not calculate.</li>
+  </ul>
+
+  <div class="disclaimer">
+    Results are geometric estimates for learning and preliminary design. They do not include backlash, tolerances, manufacturing allowances, tooth strength or surface durability (for example, ISO 6336 or AGMA checks). Verify any safety-critical or production design with the relevant standards and a qualified engineer.
+  </div>
+</main>
+
+<script>
+/* ---- pure calculation functions ---- */
+function toRad(d) { return d * Math.PI / 180; }
+function toDeg(r) { return r * 180 / Math.PI; }
+function inv(a) { return Math.tan(a) - a; }
+function invInverse(v) {
+  var lo = 0, hi = Math.PI / 2 - 1e-9, mid, i;
+  for (i = 0; i < 80; i++) {
+    mid = (lo + hi) / 2;
+    if (inv(mid) < v) { lo = mid; } else { hi = mid; }
+  }
+  return (lo + hi) / 2;
+}
+function computePair(m, z1, z2, alphaDeg, x1, x2, ha, c) {
+  var a = toRad(alphaDeg);
+  var ad = m * (z1 + z2) / 2;
+  var target = inv(a) + 2 * Math.tan(a) * (x1 + x2) / (z1 + z2);
+  if (!(target > 0)) { return { error: 'The profile shifts are too negative for these tooth counts.' }; }
+  var aw = invInverse(target);
+  var cw = ad * Math.cos(a) / Math.cos(aw);
+  var y = (cw - ad) / m;
+  var red = (x1 + x2) - y;
+  function gear(z, x) {
+    var d = m * z, db = d * Math.cos(a);
+    var da = d + 2 * m * (ha + x - red);
+    var df = d - 2 * m * (ha + c - x);
+    if (!(da > db)) { return null; }
+    var s = m * (Math.PI / 2 + 2 * x * Math.tan(a));
+    var aa = Math.acos(db / da);
+    var sa = da * ((Math.PI / 2 + 2 * x * Math.tan(a)) / z + inv(a) - inv(aa));
+    var xmin = ha - z * Math.pow(Math.sin(a), 2) / 2;
+    return { z: z, x: x, d: d, db: db, da: da, df: df, ha: (da - d) / 2, hf: (d - df) / 2,
+             h: (da - df) / 2, s: s, sa: sa, xmin: xmin };
+  }
+  var g1 = gear(z1, x1), g2 = gear(z2, x2);
+  if (!g1 || !g2) { return { error: 'The tip diameter is smaller than the base diameter. Check the inputs.' }; }
+  var pb = Math.PI * m * Math.cos(a);
+  var eps = (Math.sqrt(Math.pow(g1.da / 2, 2) - Math.pow(g1.db / 2, 2)) +
+             Math.sqrt(Math.pow(g2.da / 2, 2) - Math.pow(g2.db / 2, 2)) - cw * Math.sin(aw)) / pb;
+  return { a: ad, aw: aw, awDeg: toDeg(aw), cw: cw, y: y, k: red, p: Math.PI * m, pb: pb, eps: eps, g1: g1, g2: g2 };
+}
+/* ---- end pure functions ---- */
+
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  function fmt(x, d) {
+    if (!isFinite(x)) { return '–'; }
+    return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function setMessages(list) {
+    var box = el('message');
+    box.innerHTML = '';
+    list.forEach(function (t) {
+      var p = document.createElement('p');
+      p.textContent = t;
+      box.appendChild(p);
+    });
+    box.style.display = list.length ? 'block' : 'none';
+  }
+  function clearResults() {
+    ['r-aw', 'r-u', 'r-a', 'r-aw-ang', 'r-y', 'r-p', 'r-pb', 'r-eps', 'r-dp'].forEach(function (id) { el(id).textContent = '–'; });
+    el('r-aw-cap').textContent = 'Working center distance';
+    el('gear-table').innerHTML = '';
+  }
+  function calculate() {
+    var m = parseFloat(el('m').value);
+    var z1 = parseFloat(el('z1').value);
+    var z2 = parseFloat(el('z2').value);
+    var alpha = parseFloat(el('alpha').value);
+    var x1 = parseFloat(el('x1').value);
+    var x2 = parseFloat(el('x2').value);
+    var ha = parseFloat(el('ha').value);
+    var c = parseFloat(el('c').value);
+
+    var vals = [[m, 'module'], [z1, 'pinion teeth'], [z2, 'gear teeth'], [alpha, 'pressure angle'], [x1, 'profile shift x₁'],
+                [x2, 'profile shift x₂'], [ha, 'addendum coefficient'], [c, 'clearance coefficient']];
+    for (var i = 0; i < vals.length; i++) {
+      if (isNaN(vals[i][0])) { setMessages(['Enter a number for ' + vals[i][1] + '.']); clearResults(); return; }
+    }
+    if (!(m > 0)) { setMessages(['The module must be above zero.']); clearResults(); return; }
+    if (!(z1 >= 5) || !(z2 >= 5)) { setMessages(['Enter at least 5 teeth for each gear.']); clearResults(); return; }
+    if (!(alpha >= 10 && alpha <= 30)) { setMessages(['Enter a pressure angle between 10° and 30°.']); clearResults(); return; }
+    if (ha <= 0 || c < 0) { setMessages(['Addendum coefficient must be above zero and clearance coefficient cannot be negative.']); clearResults(); return; }
+
+    var r = computePair(m, z1, z2, alpha, x1, x2, ha, c);
+    if (r.error) { setMessages([r.error]); clearResults(); return; }
+
+    var warn = [];
+    if (z1 % 1 !== 0 || z2 % 1 !== 0) { warn.push('Tooth counts should be whole numbers.'); }
+    [r.g1, r.g2].forEach(function (g, idx) {
+      var n = idx === 0 ? 'pinion' : 'gear';
+      if (g.x < g.xmin - 1e-9) {
+        warn.push('The ' + n + ' is undercut: its profile shift ' + fmt(g.x, 3) + ' is below the minimum ' + fmt(g.xmin, 3) + ' for ' + g.z + ' teeth.');
+      }
+      if (g.hf <= 0) {
+        warn.push('The ' + n + ' has a zero or negative dedendum. The profile shift is too large for these coefficients.');
+      }
+      if (g.sa < 0.2 * m) {
+        warn.push('The ' + n + ' has a thin tooth tip (' + fmt(g.sa, 3) + ' mm, below 0.2 × module). Reduce the profile shift or the addendum.');
+      }
+    });
+    if (r.eps < 1.2) {
+      warn.push('The transverse contact ratio is ' + fmt(r.eps, 3) + '. A value of at least 1.2 is usually recommended for smooth running.');
+    }
+    setMessages(warn);
+
+    el('r-aw').textContent = fmt(r.cw, 3) + ' mm';
+    var shifted = Math.abs(x1 + x2) > 1e-12;
+    el('r-aw-cap').textContent = shifted ? 'Working center distance (with profile shift)' : 'Center distance (no profile shift)';
+    el('r-u').textContent = fmt(z2 / z1, 4);
+    el('r-a').textContent = fmt(r.a, 3) + ' mm';
+    el('r-aw-ang').textContent = fmt(r.awDeg, 3) + ' °';
+    el('r-y').textContent = fmt(r.y, 4);
+    el('r-p').textContent = fmt(r.p, 3) + ' mm';
+    el('r-pb').textContent = fmt(r.pb, 3) + ' mm';
+    el('r-eps').textContent = fmt(r.eps, 3);
+    el('r-dp').textContent = fmt(25.4 / m, 3) + ' teeth/in';
+
+    var rows = [
+      ['Teeth z', function (g) { return fmt(g.z, 0); }],
+      ['Profile shift x', function (g) { return fmt(g.x, 3); }],
+      ['Pitch diameter d (mm)', function (g) { return fmt(g.d, 3); }],
+      ['Base diameter d_b (mm)', function (g) { return fmt(g.db, 3); }],
+      ['Tip diameter d_a (mm)', function (g) { return fmt(g.da, 3); }],
+      ['Root diameter d_f (mm)', function (g) { return fmt(g.df, 3); }],
+      ['Addendum h_a (mm)', function (g) { return fmt(g.ha, 3); }],
+      ['Dedendum h_f (mm)', function (g) { return fmt(g.hf, 3); }],
+      ['Whole depth h (mm)', function (g) { return fmt(g.h, 3); }],
+      ['Tooth thickness s, pitch circle (mm)', function (g) { return fmt(g.s, 3); }],
+      ['Tooth thickness at tip s_a (mm)', function (g) { return fmt(g.sa, 3); }],
+      ['Min. shift to avoid undercut x_min', function (g) { return fmt(g.xmin, 3); }]
+    ];
+    var html = '';
+    rows.forEach(function (row) {
+      html += '<tr><td>' + row[0] + '</td><td class="n">' + row[1](r.g1) + '</td><td class="n">' + row[1](r.g2) + '</td></tr>';
+    });
+    el('gear-table').innerHTML = html;
+  }
+
+  ['m', 'z1', 'z2', 'alpha', 'x1', 'x2', 'ha', 'c'].forEach(function (id) {
+    el(id).addEventListener('input', calculate);
+  });
+  el('reset').addEventListener('click', function () {
+    el('m').value = 2; el('z1').value = 20; el('z2').value = 50; el('alpha').value = 20;
+    el('x1').value = 0; el('x2').value = 0; el('ha').value = 1; el('c').value = 0.25;
+    calculate();
+  });
+  calculate();
+})();
+</script>
+</body>
+</html>
