@@ -3,359 +3,330 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spur Gear Calculator: Dimensions, Center Distance, Profile Shift</title>
-<meta name="description" content="Free external spur gear calculator. Get pitch, base, tip and root diameters, tooth thickness, working center distance, contact ratio and undercut checks, with profile shift and the formulas shown.">
+<title>Spur Gear Calculator: Geometry, Center Distance, Tolerances, Strength</title>
+<meta name="description" content="Free external spur gear calculator with profile shift, ISO 53 tooth profiles, center distance from profile shift, base tangent length, diameter over pins with tolerances, and ISO 6336 style root and flank stress checks.">
 <style>
-  :root {
-    --paper: #f3f5f6; --panel: #ffffff; --ink: #17232e; --muted: #55636f; --line: #c9d2d9;
-    --accent: #0e5c73; --accent-soft: #e3eef2; --warn: #9a3412; --warn-soft: #fdf0e8;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0f171d; --panel: #16212a; --ink: #e7edf1; --muted: #9fb0bc; --line: #2c3b47;
-      --accent: #6cc3dc; --accent-soft: #1b2e38; --warn: #f2a97a; --warn-soft: #2e2018;
-    }
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--paper); color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.6; padding: 24px 16px 64px;
-  }
-  main { max-width: 760px; margin: 0 auto; }
-  h1, h2 { font-family: "Iowan Old Style", Georgia, "Times New Roman", serif; line-height: 1.2; font-weight: 700; }
-  h1 { font-size: 2rem; margin: 8px 0 8px; }
-  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
-  p { margin: 0 0 12px; max-width: 68ch; }
-  .lede { color: var(--muted); font-size: 1.05rem; }
-  a { color: var(--accent); }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-top: 24px; }
-  .panel h2 { margin-top: 0; font-size: 1.1rem; }
-  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
-  input[type="number"] {
-    width: 100%; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
-  }
-  input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
-  details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-  #message { margin-top: 16px; padding: 10px 12px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); display: none; }
-  #message p { margin: 0 0 6px; }
-  #message p:last-child { margin: 0; }
-  button {
-    font: inherit; cursor: pointer; color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; margin-top: 12px;
-  }
-  button:hover { border-color: var(--accent); }
-  .big { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 4px; margin-top: 24px; }
-  .big .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
-  .big .cap { color: var(--muted); }
-  dl.out { display: grid; grid-template-columns: 1fr auto; margin: 16px 0 0; }
-  dl.out dt, dl.out dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
-  dl.out dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
-  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 0.95rem; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  td.n, th.n { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .table-wrap { overflow-x: auto; }
-  .formula {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; overflow-x: auto; white-space: pre;
-  }
-  ul { padding-left: 1.2rem; max-width: 68ch; }
-  li { margin-bottom: 6px; }
-  .disclaimer { margin-top: 40px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.9rem; }
-  @media (max-width: 560px) {
-    .grid { grid-template-columns: 1fr 1fr; }
-    .grid3 { grid-template-columns: 1fr; }
-    h1 { font-size: 1.6rem; }
-  }
+  :root { --paper:#f3f5f6; --panel:#fff; --ink:#17232e; --muted:#55636f; --line:#c9d2d9; --accent:#0e5c73; --soft:#e3eef2; --warn:#9a3412; --warnbg:#fdf0e8; --ok:#1b5e20; }
+  @media (prefers-color-scheme: dark) { :root { --paper:#0f171d; --panel:#16212a; --ink:#e7edf1; --muted:#9fb0bc; --line:#2c3b47; --accent:#6cc3dc; --soft:#1b2e38; --warn:#f2a97a; --warnbg:#2e2018; --ok:#8bd48f; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px 64px; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.6; }
+  main { max-width:860px; margin:0 auto; }
+  h1,h2,h3 { font-family:"Iowan Old Style",Georgia,serif; line-height:1.2; }
+  h1 { font-size:2rem; margin:8px 0; } h2 { font-size:1.2rem; margin:28px 0 8px; } h3 { font-size:1rem; margin:20px 0 6px; }
+  p { margin:0 0 12px; max-width:70ch; } .lede { color:var(--muted); font-size:1.05rem; } a { color:var(--accent); }
+  [role=tablist] { display:flex; gap:6px; flex-wrap:wrap; margin-top:20px; border-bottom:1px solid var(--line); }
+  [role=tab] { font:inherit; cursor:pointer; background:none; color:var(--muted); border:1px solid transparent; border-bottom:0; border-radius:6px 6px 0 0; padding:8px 14px; margin:0; }
+  [role=tab][aria-selected=true] { background:var(--panel); color:var(--ink); border-color:var(--line); font-weight:700; position:relative; top:1px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-top:0; border-radius:0 0 6px 6px; padding:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:8px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input[type=number], select { width:100%; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:7px 9px; }
+  input[type=number] { font-family:ui-monospace,Menlo,Consolas,monospace; } input[readonly] { opacity:.7; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .hint { font-size:.85rem; color:var(--muted); margin:6px 0 0; }
+  .msg { margin-top:12px; padding:10px 12px; border-radius:4px; background:var(--warnbg); color:var(--warn); display:none; } .msg p { margin:0 0 6px; } .msg p:last-child { margin:0; }
+  button.act { font:inherit; cursor:pointer; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:8px 14px; margin-top:10px; } button.act:hover { border-color:var(--accent); }
+  .big { background:var(--soft); border-left:4px solid var(--accent); padding:12px 16px; border-radius:4px; margin-top:16px; } .num { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.9rem; font-weight:700; line-height:1.2; } .cap { color:var(--muted); }
+  .wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; margin-top:8px; font-size:.92rem; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); } td.n,th.n { text-align:right; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  td input { min-width:5.5rem; } .ok { color:var(--ok); font-weight:700; } .bad { color:var(--warn); font-weight:700; }
+  .formula { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:10px 12px; margin:0 0 12px; overflow-x:auto; white-space:pre; font-size:.9rem; }
+  .disclaimer { margin-top:32px; padding:12px 14px; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:.9rem; }
+  h2.sec { border-top:1px solid var(--line); padding-top:16px; }
 </style>
 </head>
 <body>
 <main>
   <p><a href="index.html">Gear and Gearbox Design Tools</a></p>
   <h1>Spur gear calculator</h1>
-  <p class="lede">Dimensions for an external spur gear pair: diameters, tooth thickness, working center distance and contact ratio, with profile shift and undercut checks.</p>
+  <p class="lede">External spur gear pair: geometry with profile shift and tooth profile coefficients, center distance, tolerances with base tangent length and diameter over pins, and root and flank strength checks.</p>
 
-  <section class="panel" aria-labelledby="inputs-h">
-    <h2 id="inputs-h">Gear pair</h2>
-    <div class="grid">
-      <div>
-        <label for="m">Module m (mm)</label>
-        <input type="number" id="m" value="2" min="0" step="any" inputmode="decimal">
-      </div>
-      <div>
-        <label for="z1">Pinion teeth z₁</label>
-        <input type="number" id="z1" value="20" min="1" step="1" inputmode="numeric">
-      </div>
-      <div>
-        <label for="z2">Gear teeth z₂</label>
-        <input type="number" id="z2" value="50" min="1" step="1" inputmode="numeric">
-      </div>
-      <div>
-        <label for="alpha">Pressure angle α (°)</label>
-        <input type="number" id="alpha" value="20" min="1" step="any" inputmode="decimal">
-      </div>
-    </div>
-    <div class="grid3 divider">
-      <div>
-        <label for="x1">Profile shift x₁</label>
-        <input type="number" id="x1" value="0" step="any" inputmode="decimal">
-      </div>
-      <div>
-        <label for="x2">Profile shift x₂</label>
-        <input type="number" id="x2" value="0" step="any" inputmode="decimal">
-        <p class="hint">Profile shift is in units of the module. Leave at 0 for standard gears.</p>
-      </div>
-    </div>
-    <details>
-      <summary>Tooth profile settings</summary>
-      <div class="grid3" style="margin-top:12px">
-        <div>
-          <label for="ha">Addendum coefficient h*a</label>
-          <input type="number" id="ha" value="1" min="0" step="any" inputmode="decimal">
-        </div>
-        <div>
-          <label for="c">Clearance coefficient c*</label>
-          <input type="number" id="c" value="0.25" min="0" step="any" inputmode="decimal">
-        </div>
-      </div>
-      <p class="hint">Standard values are 1 and 0.25 for a 20° full-depth tooth. Some standards use c* = 0.2 or 0.3.</p>
-    </details>
-    <div id="message" role="alert"></div>
-    <button type="button" id="reset">Reset</button>
-  </section>
-
-  <section aria-live="polite" aria-labelledby="results-h">
-    <h2 id="results-h">Results</h2>
-    <div class="big">
-      <div class="num" id="r-aw">–</div>
-      <div class="cap" id="r-aw-cap">Working center distance</div>
-    </div>
-    <dl class="out">
-      <dt>Gear ratio u = z₂ / z₁</dt><dd id="r-u">–</dd>
-      <dt>Standard center distance a</dt><dd id="r-a">–</dd>
-      <dt>Working pressure angle α<sub>w</sub></dt><dd id="r-aw-ang">–</dd>
-      <dt>Center distance modification y</dt><dd id="r-y">–</dd>
-      <dt>Circular pitch p</dt><dd id="r-p">–</dd>
-      <dt>Base pitch p<sub>b</sub></dt><dd id="r-pb">–</dd>
-      <dt>Transverse contact ratio ε<sub>α</sub></dt><dd id="r-eps">–</dd>
-      <dt>Diametral pitch equivalent</dt><dd id="r-dp">–</dd>
-    </dl>
-
-    <h2>Gear data</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Dimension</th><th class="n">Pinion (1)</th><th class="n">Gear (2)</th></tr></thead>
-        <tbody id="gear-table"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <h2>How it is calculated</h2>
-  <p>All lengths are in millimeters and angles are in degrees. The formulas follow the usual involute spur gear relations (for example, ISO 21771 and standard gear handbooks).</p>
-  <div class="formula">Pitch diameter       d  = m × z
-Base diameter        d_b = d × cos α
-Standard center dist a  = m × (z₁ + z₂) / 2
-Circular pitch       p  = π × m
-Base pitch           p_b = π × m × cos α
-
-Working pressure angle (from profile shifts):
-  inv α_w = inv α + 2 × tan α × (x₁ + x₂) / (z₁ + z₂)
-  inv α   = tan α − α (α in radians)
-Working center dist  a_w = a × cos α / cos α_w
-Center dist. modification y = (a_w − a) / m
-Tip height reduction k  = (x₁ + x₂) − y
-
-Tip diameter         d_a = d + 2 × m × (h*a + x − k)
-Root diameter        d_f = d − 2 × m × (h*a + c* − x)
-Tooth thickness (pitch circle, arc)  s = m × (π/2 + 2 × x × tan α)
-Tip thickness        s_a = d_a × [ (π/2 + 2 x tan α)/z + inv α − inv α_a ]
-  where cos α_a = d_b / d_a
-
-Contact ratio  ε_α = [ √(r_a1² − r_b1²) + √(r_a2² − r_b2²) − a_w × sin α_w ] / (π × m × cos α)
-
-Minimum shift to avoid undercut  x_min = h*a − z × sin²α / 2</div>
-
-  <h2>Worked example</h2>
-  <p>Module 2 mm, pinion 20 teeth, gear 50 teeth, 20° pressure angle, no profile shift. The calculator is already set to these values, so the results should match.</p>
-  <div class="formula">Pitch diameters   d₁ = 40.000 mm,  d₂ = 100.000 mm
-Base diameters    d_b1 = 37.588 mm,  d_b2 = 93.969 mm
-Tip diameters     d_a1 = 44.000 mm,  d_a2 = 104.000 mm
-Root diameters    d_f1 = 35.000 mm,  d_f2 = 95.000 mm
-Center distance   a = 2 × (20 + 50) / 2 = 70.000 mm
-Circular pitch    p = 6.283 mm,  base pitch p_b = 5.904 mm
-Contact ratio     ε_α = 1.656</div>
-  <p>To see profile shift at work, set x₁ to 0.3 and leave x₂ at 0. The working center distance rises to 70.582 mm, the working pressure angle to 21.261°, and the pinion tip diameter to 45.164 mm.</p>
-
-  <h2>Common mistakes</h2>
-  <ul>
-    <li><strong>Using different modules.</strong> Two gears must have the same module (and pressure angle) to mesh. This calculator uses one module for the pair.</li>
-    <li><strong>Mixing up module and diametral pitch.</strong> Diametral pitch (teeth per inch) is 25.4 divided by the module. The result list shows the equivalent.</li>
-    <li><strong>Using tip diameter for center distance.</strong> Center distance comes from the pitch diameters (or the working pitch diameters with profile shift), not from the outside diameters.</li>
-    <li><strong>Ignoring profile shift when comparing designs.</strong> A shifted pair has a different working center distance and working pressure angle, even though the module and tooth counts are the same.</li>
-    <li><strong>Ignoring undercut.</strong> A standard 20° gear with fewer than about 17 teeth is undercut unless it is profile-shifted. The checks above flag this.</li>
-    <li><strong>Chordal vs arc thickness.</strong> The thickness shown here is the arc thickness on the pitch circle. Measurement over pins or a caliper needs chordal thickness or span measurement, which this tool does not calculate.</li>
-  </ul>
-
-  <div class="disclaimer">
-    Results are geometric estimates for learning and preliminary design. They do not include backlash, tolerances, manufacturing allowances, tooth strength or surface durability (for example, ISO 6336 or AGMA checks). Verify any safety-critical or production design with the relevant standards and a qualified engineer.
+  <div role="tablist" aria-label="Calculator sections">
+    <button role="tab" id="tab-geo" aria-selected="true" aria-controls="p-geo">Geometry</button>
+    <button role="tab" id="tab-cd" aria-selected="false" aria-controls="p-cd">Center distance</button>
+    <button role="tab" id="tab-tol" aria-selected="false" aria-controls="p-tol">Tolerances</button>
+    <button role="tab" id="tab-str" aria-selected="false" aria-controls="p-str">Strength</button>
   </div>
+
+  <section class="panel" id="p-geo" role="tabpanel" aria-labelledby="tab-geo">
+    <div class="grid" id="in-geo"></div>
+    <h3>Tooth profile (basic rack) for each gear</h3>
+    <p class="hint">Pick a standard profile, or choose Custom to enter your own coefficients. The coefficients are multiples of the module.</p>
+    <div class="wrap"><table>
+      <thead><tr><th>Gear</th><th>Profile</th><th>Addendum h*a</th><th>Dedendum h*f</th><th>Root fillet radius ρ*f</th></tr></thead>
+      <tbody id="in-prof"></tbody>
+    </table></div>
+    <div class="msg" id="msg-geo" role="alert"></div>
+    <button class="act" id="reset">Reset</button>
+    <div id="res-geo"></div>
+  </section>
+
+  <section class="panel" id="p-cd" role="tabpanel" aria-labelledby="tab-cd" hidden>
+    <p>Enter the center distance you need. The tool finds the sum of profile shifts that gives it, using the module, teeth, pressure angle and profile from the Geometry tab.</p>
+    <div class="grid" id="in-cd"></div>
+    <div class="msg" id="msg-cd" role="alert"></div>
+    <div id="res-cd"></div>
+    <button class="act" id="apply-cd">Use these shifts in Geometry</button>
+  </section>
+
+  <section class="panel" id="p-tol" role="tabpanel" aria-labelledby="tab-tol" hidden>
+    <p>Enter the deviations from your drawing (in mm, minus sign for lower). Leave the W and M deviations blank to derive them from the tooth thickness deviations. Backlash is worked out from the tooth thickness and center distance deviations.</p>
+    <div class="grid" id="in-tol"></div>
+    <div class="wrap"><table>
+      <thead><tr><th rowspan="2">Dimension</th><th colspan="2">Pinion (1)</th><th colspan="2">Gear (2)</th></tr><tr><th>Upper dev.</th><th>Lower dev.</th><th>Upper dev.</th><th>Lower dev.</th></tr></thead>
+      <tbody id="in-tolrows"></tbody>
+    </table></div>
+    <div class="msg" id="msg-tol" role="alert"></div>
+    <div id="res-tol"></div>
+  </section>
+
+  <section class="panel" id="p-str" role="tabpanel" aria-labelledby="tab-str" hidden>
+    <p>Preliminary root and flank checks in the style of ISO 6336 (Method B form factors). Enter your own load factors and material values. The values shown are examples only.</p>
+    <h3>Load</h3><div class="grid" id="in-load"></div>
+    <h3>Load factors</h3><div class="grid" id="in-kf"></div>
+    <h3>Root strength (bending)</h3><div class="grid" id="in-root"></div>
+    <h3>Flank strength (pitting)</h3><div class="grid" id="in-flank"></div>
+    <div class="msg" id="msg-str" role="alert"></div>
+    <div id="res-str"></div>
+    <p class="hint">Not included: scuffing (ISO/TR 13989 or AGMA 925), micropitting, tooth tip or rim checks, and automatic K factors.</p>
+  </section>
+
+  <h2 class="sec">Formulas used</h2>
+  <div class="formula">d = m z    d_b = d cos α    a = m (z₁+z₂)/2    p_b = π m cos α
+inv α_w = inv α + 2 tan α (x₁+x₂)/(z₁+z₂)     a_w = a cos α / cos α_w
+d_a = d + 2m (h*a + x − k)    d_f = d − 2m (h*f − x)    k = (x₁+x₂) − (a_w − a)/m
+s = m (π/2 + 2 x tan α)      W = (k_w − 1) p_b + d_b (s/d + inv α)     k_w ≈ z α/180° + 0.5
+Over pins: inv α_M = inv α + d_p/d_b − (π m − s)/d      M = d_b / cos α_M + d_p   (odd z: × cos(90°/z))
+Backlash: inv α_w0 = (z₁ψ₁ + z₂ψ₂ − π)/(z₁+z₂),  ψ = s/d + inv α     cos α′ = a cos α / a_actual
+  j_n = m cos α (z₁+z₂)(inv α′ − inv α_w0)     j_wt = j_n / cos α′
+Centre distance from shifts: cos α_w = a cos α / a′     Σx = (z₁+z₂)(inv α_w − inv α)/(2 tan α)
+Root: σ_F = F_t/(b m) · Y_F Y_S · K_A K_V K_Fβ K_Fα      S_F = σ_FG / σ_F
+Flank: σ_H = Z_B,D Z_H Z_E Z_ε √(F_t (u+1)/(d₁ b u)) · √(K_A K_V K_Hβ K_Hα)      S_H = σ_HG / σ_H
+Y_F, Y_S from the 30° tangent method, load at the outer point of single tooth pair contact.</div>
+  <div class="disclaimer">Results are estimates for learning and preliminary design. They do not replace a full calculation to ISO 6336, AGMA 2001 or your company standard. Verify any safety-critical or production design with the relevant standards and a qualified engineer.</div>
 </main>
 
 <script>
-/* ---- pure calculation functions ---- */
-function toRad(d) { return d * Math.PI / 180; }
-function toDeg(r) { return r * 180 / Math.PI; }
-function inv(a) { return Math.tan(a) - a; }
-function invInverse(v) {
-  var lo = 0, hi = Math.PI / 2 - 1e-9, mid, i;
-  for (i = 0; i < 80; i++) {
-    mid = (lo + hi) / 2;
-    if (inv(mid) < v) { lo = mid; } else { hi = mid; }
+/* ---------- pure functions ---------- */
+var PRE = { A:[1,1.25,0.38], B:[1,1.25,0.30], C:[1,1.25,0.25], D:[1,1.40,0.39] };
+function toRad(d){ return d*Math.PI/180; } function toDeg(r){ return r*180/Math.PI; }
+function inv(a){ return Math.tan(a)-a; }
+function invInverse(v){ var lo=0, hi=Math.PI/2-1e-9, mid, i; for(i=0;i<80;i++){ mid=(lo+hi)/2; if(inv(mid)<v){lo=mid;}else{hi=mid;} } return (lo+hi)/2; }
+function geom(p){
+  var a=toRad(p.alpha), m=p.m, z=[p.z1,p.z2], x=[p.x1,p.x2], ad=m*(z[0]+z[1])/2;
+  var tg=inv(a)+2*Math.tan(a)*(x[0]+x[1])/(z[0]+z[1]);
+  if(!(tg>0)){ return {error:'The profile shifts are too negative for these tooth counts.'}; }
+  var aw=invInverse(tg), cw=ad*Math.cos(a)/Math.cos(aw), y=(cw-ad)/m, red=x[0]+x[1]-y, g=[], i;
+  for(i=0;i<2;i++){
+    var d=m*z[i], db=d*Math.cos(a), da=d+2*m*(p.ha[i]+x[i]-red), df=d-2*m*(p.hf[i]-x[i]);
+    if(!(da>db)){ return {error:'The tip diameter is smaller than the base diameter. Check the inputs.'}; }
+    var sr=(Math.PI/2+2*x[i]*Math.tan(a))/z[i], aa=Math.acos(db/da);
+    g.push({z:z[i],x:x[i],d:d,db:db,da:da,df:df,ha:(da-d)/2,hf:(d-df)/2,h:(da-df)/2,sr:sr,s:sr*d,
+      sa:da*(sr+inv(a)-inv(aa)),xmin:p.ha[i]-z[i]*Math.pow(Math.sin(a),2)/2,has:p.ha[i],hfs:p.hf[i],rho:p.rf[i]*m});
   }
-  return (lo + hi) / 2;
+  var pb=Math.PI*m*Math.cos(a);
+  var ga=Math.sqrt(g[0].da*g[0].da-g[0].db*g[0].db)/2+Math.sqrt(g[1].da*g[1].da-g[1].db*g[1].db)/2-cw*Math.sin(aw);
+  return {m:m,alpha:a,ad:ad,aw:aw,cw:cw,y:y,k:red,pb:pb,ga:ga,eps:ga/pb,g:g,
+    c1:cw-g[1].da/2-g[0].df/2, c2:cw-g[0].da/2-g[1].df/2};
 }
-function computePair(m, z1, z2, alphaDeg, x1, x2, ha, c) {
-  var a = toRad(alphaDeg);
-  var ad = m * (z1 + z2) / 2;
-  var target = inv(a) + 2 * Math.tan(a) * (x1 + x2) / (z1 + z2);
-  if (!(target > 0)) { return { error: 'The profile shifts are too negative for these tooth counts.' }; }
-  var aw = invInverse(target);
-  var cw = ad * Math.cos(a) / Math.cos(aw);
-  var y = (cw - ad) / m;
-  var red = (x1 + x2) - y;
-  function gear(z, x) {
-    var d = m * z, db = d * Math.cos(a);
-    var da = d + 2 * m * (ha + x - red);
-    var df = d - 2 * m * (ha + c - x);
-    if (!(da > db)) { return null; }
-    var s = m * (Math.PI / 2 + 2 * x * Math.tan(a));
-    var aa = Math.acos(db / da);
-    var sa = da * ((Math.PI / 2 + 2 * x * Math.tan(a)) / z + inv(a) - inv(aa));
-    var xmin = ha - z * Math.pow(Math.sin(a), 2) / 2;
-    return { z: z, x: x, d: d, db: db, da: da, df: df, ha: (da - d) / 2, hf: (d - df) / 2,
-             h: (da - df) / 2, s: s, sa: sa, xmin: xmin };
-  }
-  var g1 = gear(z1, x1), g2 = gear(z2, x2);
-  if (!g1 || !g2) { return { error: 'The tip diameter is smaller than the base diameter. Check the inputs.' }; }
-  var pb = Math.PI * m * Math.cos(a);
-  var eps = (Math.sqrt(Math.pow(g1.da / 2, 2) - Math.pow(g1.db / 2, 2)) +
-             Math.sqrt(Math.pow(g2.da / 2, 2) - Math.pow(g2.db / 2, 2)) - cw * Math.sin(aw)) / pb;
-  return { a: ad, aw: aw, awDeg: toDeg(aw), cw: cw, y: y, k: red, p: Math.PI * m, pb: pb, eps: eps, g1: g1, g2: g2 };
+function centerShift(p,ac){
+  var a=toRad(p.alpha), ad=p.m*(p.z1+p.z2)/2, c=ad*Math.cos(a)/ac;
+  if(!(c>0 && c<1)){ return null; }
+  var aw=Math.acos(c);
+  return {aw:aw, sum:(p.z1+p.z2)*(inv(aw)-inv(a))/(2*Math.tan(a)), ad:ad};
 }
-/* ---- end pure functions ---- */
-
-(function () {
-  var el = function (id) { return document.getElementById(id); };
-  function fmt(x, d) {
-    if (!isFinite(x)) { return '–'; }
-    return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+function spanK(z,alphaDeg){ return Math.max(2, Math.round(alphaDeg*z/180+0.5)); }
+function Wk(g,k,pb,a,s){ return (k-1)*pb+g.db*(s/g.d+inv(a)); }
+function Mpin(g,a,s,dp){
+  var iv=inv(a)+dp/g.db-(Math.PI*g.d/g.z-s)/g.d;
+  if(!(iv>0)){ return NaN; }
+  return g.db/Math.cos(invInverse(iv))*(g.z%2===0?1:Math.cos(Math.PI/(2*g.z)))+dp;
+}
+function backlash(geo,s1,s2,aAct){
+  var g=geo.g, al=geo.alpha, c=geo.ad*Math.cos(al)/aAct;
+  if(!(c>0&&c<1)){ return null; }
+  var psi1=s1/g[0].d+inv(al), psi2=s2/g[1].d+inv(al);
+  var iw0=(g[0].z*psi1+g[1].z*psi2-Math.PI)/(g[0].z+g[1].z);
+  var jn=geo.m*Math.cos(al)*(g[0].z+g[1].z)*(inv(Math.acos(c))-iw0), jwt=jn/c;
+  var z=function(v){ return Math.abs(v)<5e-7?0:v; };
+  return {jn:z(jn), jwt:z(jwt), arcmin:z(jwt/(g[0].db/(2*c))*180/Math.PI*60)};
+}
+function formFactor(gr,geo,alEn){
+  var m=geo.m, z=gr.z, x=gr.x, a=geo.alpha, hfP=gr.hfs*m, rho=gr.rho, i;
+  var E=Math.PI/4*m-hfP*Math.tan(a)-(1-Math.sin(a))*rho/Math.cos(a);
+  var G=rho/m-hfP/m+x, H=2/z*(Math.PI/2-E/m)-Math.PI/3, th=Math.PI/6;
+  for(i=0;i<40;i++){ th=2*G/z*Math.tan(th)-H; }
+  var sFn=m*(z*Math.sin(Math.PI/3-th)+Math.sqrt(3)*(G/Math.cos(th)-rho/m));
+  var rhoF=rho+m*2*G*G/(Math.cos(th)*(z*Math.pow(Math.cos(th),2)-2*G));
+  var den=gr.db/Math.cos(alEn), gam=gr.sr+inv(a)-inv(alEn), aF=alEn-gam;
+  var hFe=m/2*((Math.cos(gam)-Math.sin(gam)*Math.tan(aF))*den/m-z*Math.cos(Math.PI/3-th)-G/Math.cos(th)+rho/m);
+  var YF=6*(hFe/m)*Math.cos(aF)/(Math.pow(sFn/m,2)*Math.cos(a));
+  var L=sFn/hFe, qs=sFn/(2*rhoF), YS=(1.2+0.13*L)*Math.pow(qs,1/(1.21+2.3/L));
+  return {YF:YF,YS:YS,sFn:sFn,hFe:hFe,rhoF:rhoF};
+}
+function alphaEnB(gr,geo){ return Math.atan((Math.sqrt(gr.da*gr.da-gr.db*gr.db)/2-(geo.ga-geo.pb))/(gr.db/2)); }
+function strength(geo,s){
+  var g=geo.g, a=geo.alpha, T=9549.297*s.P/s.n, d1=g[0].d, Ft=2000*T/d1, v=Math.PI*d1*s.n/60000;
+  var u=g[1].z/g[0].z, KF=s.KA*s.KV*s.KFb*s.KFa, KH=s.KA*s.KV*s.KHb*s.KHa, i;
+  var ZH=Math.sqrt(2*Math.cos(geo.aw)/(Math.pow(Math.cos(a),2)*Math.sin(geo.aw)));
+  var Ze=Math.sqrt((4-geo.eps)/3), sH0=ZH*s.ZE*Ze*Math.sqrt(Ft*(u+1)/(d1*s.b*u));
+  var t1=Math.sqrt(Math.pow(g[0].da/g[0].db,2)-1), t2=Math.sqrt(Math.pow(g[1].da/g[1].db,2)-1), tw=Math.tan(geo.aw);
+  var M1=tw/Math.sqrt((t1-2*Math.PI/g[0].z)*(t2-(geo.eps-1)*2*Math.PI/g[1].z));
+  var M2=tw/Math.sqrt((t2-2*Math.PI/g[1].z)*(t1-(geo.eps-1)*2*Math.PI/g[0].z));
+  var Z=[(M1>1&&geo.eps<2)?M1:1,(M2>1&&geo.eps<2)?M2:1], out={T:T,Ft:Ft,v:v,KF:KF,KH:KH,ZH:ZH,Ze:Ze,gears:[]};
+  for(i=0;i<2;i++){
+    var ff=formFactor(g[i],geo,alphaEnB(g[i],geo));
+    var sF=Ft/(s.b*geo.m)*ff.YF*ff.YS*KF, sFG=s.sF[i]*s.YST*s.YNT*s.Yd*s.YR*s.YX;
+    var sH=Z[i]*sH0*Math.sqrt(KH), sHG=s.sH[i]*s.ZNT*s.ZLVR*s.ZW*s.ZX;
+    out.gears.push({YF:ff.YF,YS:ff.YS,sF:sF,sFG:sFG,SF:sFG/sF,Z:Z[i],sH:sH,sHG:sHG,SH:sHG/sH});
   }
-  function setMessages(list) {
-    var box = el('message');
-    box.innerHTML = '';
-    list.forEach(function (t) {
-      var p = document.createElement('p');
-      p.textContent = t;
-      box.appendChild(p);
-    });
-    box.style.display = list.length ? 'block' : 'none';
-  }
-  function clearResults() {
-    ['r-aw', 'r-u', 'r-a', 'r-aw-ang', 'r-y', 'r-p', 'r-pb', 'r-eps', 'r-dp'].forEach(function (id) { el(id).textContent = '–'; });
-    el('r-aw-cap').textContent = 'Working center distance';
-    el('gear-table').innerHTML = '';
-  }
-  function calculate() {
-    var m = parseFloat(el('m').value);
-    var z1 = parseFloat(el('z1').value);
-    var z2 = parseFloat(el('z2').value);
-    var alpha = parseFloat(el('alpha').value);
-    var x1 = parseFloat(el('x1').value);
-    var x2 = parseFloat(el('x2').value);
-    var ha = parseFloat(el('ha').value);
-    var c = parseFloat(el('c').value);
+  return out;
+}
+/* ---------- end pure functions ---------- */
 
-    var vals = [[m, 'module'], [z1, 'pinion teeth'], [z2, 'gear teeth'], [alpha, 'pressure angle'], [x1, 'profile shift x₁'],
-                [x2, 'profile shift x₂'], [ha, 'addendum coefficient'], [c, 'clearance coefficient']];
-    for (var i = 0; i < vals.length; i++) {
-      if (isNaN(vals[i][0])) { setMessages(['Enter a number for ' + vals[i][1] + '.']); clearResults(); return; }
-    }
-    if (!(m > 0)) { setMessages(['The module must be above zero.']); clearResults(); return; }
-    if (!(z1 >= 5) || !(z2 >= 5)) { setMessages(['Enter at least 5 teeth for each gear.']); clearResults(); return; }
-    if (!(alpha >= 10 && alpha <= 30)) { setMessages(['Enter a pressure angle between 10° and 30°.']); clearResults(); return; }
-    if (ha <= 0 || c < 0) { setMessages(['Addendum coefficient must be above zero and clearance coefficient cannot be negative.']); clearResults(); return; }
+(function(){
+  var el=function(id){return document.getElementById(id);};
+  var num=function(id){return parseFloat(el(id).value);};
+  function fmt(x,d){ return isFinite(x)? x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}) : '–'; }
+  function fld(id,label,val,ph){ return '<div><label for="'+id+'">'+label+'</label><input type="number" id="'+id+'" step="any" inputmode="decimal" value="'+(val===null?'':val)+'"'+(ph?' placeholder="'+ph+'"':'')+'></div>'; }
+  function setMsg(id,list){ var b=el(id); b.innerHTML=''; list.forEach(function(t){ var p=document.createElement('p'); p.textContent=t; b.appendChild(p); }); b.style.display=list.length?'block':'none'; }
+  function table(head,rows){ var h='<div class="wrap"><table><thead><tr>'+head.map(function(t,i){return '<th'+(i?' class="n"':'')+'>'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){ h+='<tr>'+r.map(function(c,i){return '<td'+(i?' class="n"':'')+'>'+c+'</td>';}).join('')+'</tr>'; }); return h+'</tbody></table></div>'; }
 
-    var r = computePair(m, z1, z2, alpha, x1, x2, ha, c);
-    if (r.error) { setMessages([r.error]); clearResults(); return; }
-
-    var warn = [];
-    if (z1 % 1 !== 0 || z2 % 1 !== 0) { warn.push('Tooth counts should be whole numbers.'); }
-    [r.g1, r.g2].forEach(function (g, idx) {
-      var n = idx === 0 ? 'pinion' : 'gear';
-      if (g.x < g.xmin - 1e-9) {
-        warn.push('The ' + n + ' is undercut: its profile shift ' + fmt(g.x, 3) + ' is below the minimum ' + fmt(g.xmin, 3) + ' for ' + g.z + ' teeth.');
-      }
-      if (g.hf <= 0) {
-        warn.push('The ' + n + ' has a zero or negative dedendum. The profile shift is too large for these coefficients.');
-      }
-      if (g.sa < 0.2 * m) {
-        warn.push('The ' + n + ' has a thin tooth tip (' + fmt(g.sa, 3) + ' mm, below 0.2 × module). Reduce the profile shift or the addendum.');
-      }
-    });
-    if (r.eps < 1.2) {
-      warn.push('The transverse contact ratio is ' + fmt(r.eps, 3) + '. A value of at least 1.2 is usually recommended for smooth running.');
-    }
-    setMessages(warn);
-
-    el('r-aw').textContent = fmt(r.cw, 3) + ' mm';
-    var shifted = Math.abs(x1 + x2) > 1e-12;
-    el('r-aw-cap').textContent = shifted ? 'Working center distance (with profile shift)' : 'Center distance (no profile shift)';
-    el('r-u').textContent = fmt(z2 / z1, 4);
-    el('r-a').textContent = fmt(r.a, 3) + ' mm';
-    el('r-aw-ang').textContent = fmt(r.awDeg, 3) + ' °';
-    el('r-y').textContent = fmt(r.y, 4);
-    el('r-p').textContent = fmt(r.p, 3) + ' mm';
-    el('r-pb').textContent = fmt(r.pb, 3) + ' mm';
-    el('r-eps').textContent = fmt(r.eps, 3);
-    el('r-dp').textContent = fmt(25.4 / m, 3) + ' teeth/in';
-
-    var rows = [
-      ['Teeth z', function (g) { return fmt(g.z, 0); }],
-      ['Profile shift x', function (g) { return fmt(g.x, 3); }],
-      ['Pitch diameter d (mm)', function (g) { return fmt(g.d, 3); }],
-      ['Base diameter d_b (mm)', function (g) { return fmt(g.db, 3); }],
-      ['Tip diameter d_a (mm)', function (g) { return fmt(g.da, 3); }],
-      ['Root diameter d_f (mm)', function (g) { return fmt(g.df, 3); }],
-      ['Addendum h_a (mm)', function (g) { return fmt(g.ha, 3); }],
-      ['Dedendum h_f (mm)', function (g) { return fmt(g.hf, 3); }],
-      ['Whole depth h (mm)', function (g) { return fmt(g.h, 3); }],
-      ['Tooth thickness s, pitch circle (mm)', function (g) { return fmt(g.s, 3); }],
-      ['Tooth thickness at tip s_a (mm)', function (g) { return fmt(g.sa, 3); }],
-      ['Min. shift to avoid undercut x_min', function (g) { return fmt(g.xmin, 3); }]
-    ];
-    var html = '';
-    rows.forEach(function (row) {
-      html += '<tr><td>' + row[0] + '</td><td class="n">' + row[1](r.g1) + '</td><td class="n">' + row[1](r.g2) + '</td></tr>';
-    });
-    el('gear-table').innerHTML = html;
-  }
-
-  ['m', 'z1', 'z2', 'alpha', 'x1', 'x2', 'ha', 'c'].forEach(function (id) {
-    el(id).addEventListener('input', calculate);
+  /* ----- build inputs ----- */
+  el('in-geo').innerHTML=fld('m','Module m (mm)',2)+fld('z1','Pinion teeth z₁',20)+fld('z2','Gear teeth z₂',50)+fld('alpha','Pressure angle α (°)',20)+fld('x1','Profile shift x₁',0)+fld('x2','Profile shift x₂',0);
+  var opts='<option value="A">ISO 53 A (standard)</option><option value="B">ISO 53 B</option><option value="C">ISO 53 C</option><option value="D">ISO 53 D</option><option value="X">Custom</option>';
+  [1,2].forEach(function(i){
+    el('in-prof').insertAdjacentHTML('beforeend','<tr><td>'+(i===1?'Pinion (1)':'Gear (2)')+'</td><td><select id="pre'+i+'" aria-label="Profile for gear '+i+'">'+opts+'</select></td>'+
+      ['ha','hf','rf'].map(function(k,j){ return '<td><input type="number" step="any" id="'+k+i+'" aria-label="'+['Addendum','Dedendum','Root fillet radius'][j]+' coefficient, gear '+i+'" value="'+PRE.A[j]+'" readonly></td>'; }).join('')+'</tr>');
   });
-  el('reset').addEventListener('click', function () {
-    el('m').value = 2; el('z1').value = 20; el('z2').value = 50; el('alpha').value = 20;
-    el('x1').value = 0; el('x2').value = 0; el('ha').value = 1; el('c').value = 0.25;
-    calculate();
-  });
-  calculate();
+  el('in-cd').innerHTML=fld('ac','Required center distance a′ (mm)',71)+fld('x1c','Pinion profile shift x₁',0.3);
+  el('in-tol').innerHTML=fld('dp','Pin or ball diameter d_p (mm)',null,'auto: 1.728 × m')+fld('tol_a_u','Center distance upper dev. (mm)',0.03)+fld('tol_a_l','Center distance lower dev. (mm)',0);
+  var TK=[['da','Tip diameter',0,-0.1],['df','Root diameter',0,-0.1],['s','Tooth thickness s (arc, reference circle)',-0.05,-0.12],['W','Base tangent length W',null,null],['M','Diameter over pins M',null,null]];
+  TK.forEach(function(r){ var h='<tr><td>'+r[1]+'</td>'; [1,2].forEach(function(g){ ['u','l'].forEach(function(t,j){ h+='<td><input type="number" step="any" id="tol_'+r[0]+'_'+g+'_'+t+'" aria-label="'+r[1]+' '+(t==='u'?'upper':'lower')+' deviation, gear '+g+'" value="'+(r[2+j]===null?'':r[2+j])+'"></td>'; }); }); el('in-tolrows').insertAdjacentHTML('beforeend',h+'</tr>'); });
+  el('in-load').innerHTML=fld('P','Input power (kW)',15)+fld('n','Pinion speed (rpm)',1450)+fld('b','Face width b (mm)',30);
+  el('in-kf').innerHTML=fld('KA','Application factor K_A',1.25)+fld('KV','Dynamic factor K_V',1.1)+fld('KHb','Face load factor K_Hβ',1.15)+fld('KFb','Face load factor K_Fβ',1.12)+fld('KHa','Transverse load factor K_Hα',1)+fld('KFa','Transverse load factor K_Fα',1);
+  el('in-root').innerHTML=fld('sF1','σ_Flim pinion (N/mm²)',430)+fld('sF2','σ_Flim gear (N/mm²)',430)+fld('YST','Stress correction Y_ST',2)+fld('YNT','Life factor Y_NT',1)+fld('Yd','Notch sensitivity Y_δrelT',1)+fld('YR','Surface factor Y_RrelT',1)+fld('YX','Size factor Y_X',1)+fld('SFm','Required S_F,min',1.4);
+  el('in-flank').innerHTML=fld('sH1','σ_Hlim pinion (N/mm²)',1500)+fld('sH2','σ_Hlim gear (N/mm²)',1500)+fld('ZNT','Life factor Z_NT',1)+fld('ZLVR','Z_L · Z_V · Z_R',1)+fld('ZW','Work hardening Z_W',1)+fld('ZX','Size factor Z_X',1)+fld('ZE','Elasticity Z_E (√(N/mm²))',189.8)+fld('SHm','Required S_H,min',1.1);
+
+  /* ----- reading ----- */
+  function readP(){
+    var p={m:num('m'),z1:num('z1'),z2:num('z2'),alpha:num('alpha'),x1:num('x1'),x2:num('x2'),ha:[num('ha1'),num('ha2')],hf:[num('hf1'),num('hf2')],rf:[num('rf1'),num('rf2')]};
+    var chk=[['m','module'],['z1','pinion teeth'],['z2','gear teeth'],['alpha','pressure angle'],['x1','x₁'],['x2','x₂'],['ha1','pinion addendum coefficient'],['hf1','pinion dedendum coefficient'],['rf1','pinion root fillet coefficient'],['ha2','gear addendum coefficient'],['hf2','gear dedendum coefficient'],['rf2','gear root fillet coefficient']], i;
+    for(i=0;i<chk.length;i++){ if(isNaN(num(chk[i][0]))){ return {err:'Enter a number for '+chk[i][1]+'.'}; } }
+    if(!(p.m>0)) return {err:'The module must be above zero.'};
+    if(!(p.z1>=5&&p.z2>=5)) return {err:'Enter at least 5 teeth for each gear.'};
+    if(!(p.alpha>=10&&p.alpha<=30)) return {err:'Enter a pressure angle between 10° and 30°.'};
+    for(i=0;i<2;i++){ if(!(p.ha[i]>0&&p.hf[i]>0&&p.rf[i]>0)) return {err:'Profile coefficients must be above zero.'}; }
+    return p;
+  }
+  function geoWarn(geo,p){
+    var w=[], m=geo.m;
+    if(p.z1%1!==0||p.z2%1!==0){ w.push('Tooth counts should be whole numbers.'); }
+    geo.g.forEach(function(g,i){ var n=i?'gear':'pinion';
+      if(g.x<g.xmin-1e-9){ w.push('The '+n+' is undercut: shift '+fmt(g.x,3)+' is below the minimum '+fmt(g.xmin,3)+'.'); }
+      if(g.hf<=0){ w.push('The '+n+' has a zero or negative dedendum.'); }
+      if(g.sa<0.2*m){ w.push('The '+n+' has a thin tooth tip ('+fmt(g.sa,3)+' mm, below 0.2 × module).'); } });
+    if(geo.c1<0.1*m||geo.c2<0.1*m){ w.push('Root clearance is below 0.1 × module ('+fmt(geo.c1,3)+' and '+fmt(geo.c2,3)+' mm).'); }
+    if(geo.eps<1.2){ w.push('The transverse contact ratio is '+fmt(geo.eps,3)+'. At least 1.2 is usually recommended.'); }
+    return w;
+  }
+
+  var last=null;
+  function renderGeo(p){
+    var geo=geom(p); if(geo.error){ setMsg('msg-geo',[geo.error]); el('res-geo').innerHTML=''; return null; }
+    setMsg('msg-geo',geoWarn(geo,p));
+    var sh=Math.abs(p.x1+p.x2)>1e-12, g=geo.g;
+    var h='<div class="big"><div class="num">'+fmt(geo.cw,3)+' mm</div><div class="cap">'+(sh?'Working center distance (with profile shift)':'Center distance (no profile shift)')+'</div></div>';
+    h+=table(['Pair','Value'],[['Gear ratio u = z₂/z₁',fmt(g[1].z/g[0].z,4)],['Standard center distance a',fmt(geo.ad,3)+' mm'],['Working pressure angle α_w',fmt(toDeg(geo.aw),3)+' °'],
+      ['Center distance modification y',fmt(geo.y,4)],['Tip height reduction k',fmt(geo.k,4)],['Circular pitch p',fmt(Math.PI*geo.m,3)+' mm'],['Base pitch p_b',fmt(geo.pb,3)+' mm'],
+      ['Transverse contact ratio ε_α',fmt(geo.eps,3)],['Root clearance (gear 1 root, gear 2 tip)',fmt(geo.c1,3)+' mm'],['Root clearance (gear 2 root, gear 1 tip)',fmt(geo.c2,3)+' mm'],['Diametral pitch equivalent',fmt(25.4/geo.m,3)+' teeth/in']]);
+    var R=[['Teeth z',function(x){return fmt(x.z,0);}],['Profile shift x',function(x){return fmt(x.x,3);}],['Addendum coefficient h*a',function(x){return fmt(x.has,3);}],['Dedendum coefficient h*f',function(x){return fmt(x.hfs,3);}],
+      ['Root fillet radius ρf (mm)',function(x){return fmt(x.rho,3);}],['Pitch diameter d (mm)',function(x){return fmt(x.d,3);}],['Base diameter d_b (mm)',function(x){return fmt(x.db,3);}],
+      ['Tip diameter d_a (mm)',function(x){return fmt(x.da,3);}],['Root diameter d_f (mm)',function(x){return fmt(x.df,3);}],['Addendum h_a (mm)',function(x){return fmt(x.ha,3);}],['Dedendum h_f (mm)',function(x){return fmt(x.hf,3);}],
+      ['Whole depth h (mm)',function(x){return fmt(x.h,3);}],['Tooth thickness s, reference circle (mm)',function(x){return fmt(x.s,3);}],['Tooth thickness at tip s_a (mm)',function(x){return fmt(x.sa,3);}],['Min. shift to avoid undercut',function(x){return fmt(x.xmin,3);}]];
+    h+='<h3>Gear data</h3>'+table(['Dimension','Pinion (1)','Gear (2)'],R.map(function(r){return [r[0],r[1](g[0]),r[1](g[1])];}));
+    el('res-geo').innerHTML=h; return geo;
+  }
+  function renderCD(p){
+    var ac=num('ac'), x1=num('x1c');
+    if(isNaN(ac)||isNaN(x1)){ setMsg('msg-cd',['Enter the required center distance and the pinion shift.']); el('res-cd').innerHTML=''; last=null; return; }
+    var r=centerShift(p,ac); if(!r){ setMsg('msg-cd',['That center distance cannot be reached with these inputs.']); el('res-cd').innerHTML=''; last=null; return; }
+    var x2=r.sum-x1, q={m:p.m,z1:p.z1,z2:p.z2,alpha:p.alpha,x1:x1,x2:x2,ha:p.ha,hf:p.hf,rf:p.rf}, geo=geom(q);
+    last={x1:x1,x2:x2};
+    var h=table(['Result','Value'],[['Standard center distance a',fmt(r.ad,3)+' mm'],['Working pressure angle α_w',fmt(toDeg(r.aw),3)+' °'],['Sum of profile shifts Σx = x₁ + x₂',fmt(r.sum,4)],['Pinion shift x₁ (your input)',fmt(x1,4)],['Gear shift x₂ = Σx − x₁',fmt(x2,4)]]);
+    if(geo.error){ setMsg('msg-cd',[geo.error]); } else { setMsg('msg-cd',geoWarn(geo,q));
+      h+='<h3>Check with these shifts</h3>'+table(['Result','Pinion (1)','Gear (2)'],[['Tip diameter d_a (mm)',fmt(geo.g[0].da,3),fmt(geo.g[1].da,3)],['Root diameter d_f (mm)',fmt(geo.g[0].df,3),fmt(geo.g[1].df,3)],['Tooth thickness at tip s_a (mm)',fmt(geo.g[0].sa,3),fmt(geo.g[1].sa,3)],['Contact ratio ε_α',fmt(geo.eps,3),'']]); }
+    el('res-cd').innerHTML=h;
+  }
+  function dev(id){ var v=num(id); return isNaN(v)?null:v; }
+  function renderTol(p,geo){
+    if(!geo){ el('res-tol').innerHTML=''; return; }
+    var dpIn=num('dp'), dp=isNaN(dpIn)?1.728*geo.m:dpIn, a=geo.alpha, w=[], h='';
+    if(!(dp>0)){ setMsg('msg-tol',['Enter a pin diameter above zero.']); el('res-tol').innerHTML=''; return; }
+    geo.g.forEach(function(g,i){
+      var gn=i+1, k=spanK(g.z,p.alpha), s0=g.s, du=dev('tol_s_'+gn+'_u')||0, dl=dev('tol_s_'+gn+'_l')||0;
+      var W0=Wk(g,k,geo.pb,a,s0), M0=Mpin(g,a,s0,dp);
+      var wu=dev('tol_W_'+gn+'_u'), wl=dev('tol_W_'+gn+'_l'), mu=dev('tol_M_'+gn+'_u'), ml=dev('tol_M_'+gn+'_l');
+      var dWu=wu===null?Wk(g,k,geo.pb,a,s0+du)-W0:wu, dWl=wl===null?Wk(g,k,geo.pb,a,s0+dl)-W0:wl;
+      var dMu=mu===null?Mpin(g,a,s0+du,dp)-M0:mu, dMl=ml===null?Mpin(g,a,s0+dl,dp)-M0:ml;
+      if(isNaN(M0)){ w.push('Diameter over pins could not be calculated for gear '+gn+'. Check the pin diameter.'); }
+      var rows=[['Tip diameter d_a (mm)',g.da,dev('tol_da_'+gn+'_u')||0,dev('tol_da_'+gn+'_l')||0],['Root diameter d_f (mm)',g.df,dev('tol_df_'+gn+'_u')||0,dev('tol_df_'+gn+'_l')||0],
+        ['Tooth thickness s (mm)',s0,du,dl],['Base tangent length W over '+k+' teeth (mm)',W0,dWu,dWl],['Diameter over pins M (mm), d_p = '+fmt(dp,3),M0,dMu,dMl]];
+      h+='<h3>'+(i?'Gear (2)':'Pinion (1)')+'</h3>'+table(['Dimension','Nominal','Upper dev.','Lower dev.','Max','Min'],rows.map(function(r){ return [r[0],fmt(r[1],3),fmt(r[2],3),fmt(r[3],3),fmt(r[1]+r[2],3),fmt(r[1]+r[3],3)]; }));
+    });
+    var cu=dev('tol_a_u')||0, cl=dev('tol_a_l')||0;
+    h+='<h3>Center distance</h3>'+table(['Dimension','Nominal','Upper dev.','Lower dev.','Max','Min'],[['Working center distance a_w (mm)',fmt(geo.cw,3),fmt(cu,3),fmt(cl,3),fmt(geo.cw+cu,3),fmt(geo.cw+cl,3)]]);
+    var sd=function(n,t){ return dev('tol_s_'+n+'_'+t)||0; };
+    var cases=[['Minimum',cl,sd(1,'u'),sd(2,'u')],['Mean',(cu+cl)/2,(sd(1,'u')+sd(1,'l'))/2,(sd(2,'u')+sd(2,'l'))/2],['Maximum',cu,sd(1,'l'),sd(2,'l')]];
+    var bl=cases.map(function(q){ return backlash(geo,geo.g[0].s+q[2],geo.g[1].s+q[3],geo.cw+q[1]); });
+    if(bl[0]&&bl[1]&&bl[2]){
+      h+='<h3>Backlash from these tolerances</h3><p class="hint">Minimum backlash combines the lower center distance deviation with the upper (thickest) tooth thickness deviations. Maximum combines the upper center distance deviation with the lower (thinnest) deviations.</p>'+
+        table(['Backlash','Minimum','Mean','Maximum'],[
+          ['Center distance (mm)']  .concat(cases.map(function(q){return fmt(geo.cw+q[1],3);})),
+          ['Pinion tooth thickness (mm)'].concat(cases.map(function(q){return fmt(geo.g[0].s+q[2],3);})),
+          ['Gear tooth thickness (mm)'].concat(cases.map(function(q){return fmt(geo.g[1].s+q[3],3);})),
+          ['Normal backlash j_n (mm)'].concat(bl.map(function(b){return fmt(b.jn,3);})),
+          ['Circumferential backlash j_wt (mm)'].concat(bl.map(function(b){return fmt(b.jwt,3);})),
+          ['Pinion angular backlash (arcmin)'].concat(bl.map(function(b){return fmt(b.arcmin,1);}))]);
+      if(bl[0].jn<0){ w.push('The minimum backlash is negative ('+fmt(bl[0].jn,3)+' mm). The gears can jam at the tolerance extremes. Reduce the tooth thickness upper deviations or raise the lower center distance deviation.'); }
+    }
+    setMsg('msg-tol',w); el('res-tol').innerHTML=h;
+  }
+  function renderStr(geo){
+    if(!geo){ el('res-str').innerHTML=''; return; }
+    var ids=['P','n','b','KA','KV','KHb','KFb','KHa','KFa','sF1','sF2','sH1','sH2','YST','YNT','Yd','YR','YX','ZNT','ZLVR','ZW','ZX','ZE','SFm','SHm'], i;
+    for(i=0;i<ids.length;i++){ var v=num(ids[i]); if(isNaN(v)||v<=0){ setMsg('msg-str',['Enter a value above zero in every strength field.']); el('res-str').innerHTML=''; return; } }
+    var s={P:num('P'),n:num('n'),b:num('b'),KA:num('KA'),KV:num('KV'),KHb:num('KHb'),KFb:num('KFb'),KHa:num('KHa'),KFa:num('KFa'),sF:[num('sF1'),num('sF2')],sH:[num('sH1'),num('sH2')],
+      YST:num('YST'),YNT:num('YNT'),Yd:num('Yd'),YR:num('YR'),YX:num('YX'),ZNT:num('ZNT'),ZLVR:num('ZLVR'),ZW:num('ZW'),ZX:num('ZX'),ZE:num('ZE')};
+    var w=[]; if(geo.eps<1||geo.eps>=2){ w.push('Contact ratio '+fmt(geo.eps,3)+' is outside 1 to 2. The single pair contact assumption does not hold, so treat the stresses with caution.'); }
+    var r=strength(geo,s); setMsg('msg-str',w);
+    var st=function(S,m){ return S>=m?'<span class="ok">OK</span>':'<span class="bad">Below minimum</span>'; };
+    var h=table(['Load','Value'],[['Torque T (N·m)',fmt(r.T,2)],['Tangential force F_t (N)',fmt(r.Ft,1)],['Pitch line velocity v (m/s)',fmt(r.v,2)],['K_A K_V K_Fβ K_Fα',fmt(r.KF,3)],['K_A K_V K_Hβ K_Hα',fmt(r.KH,3)]]);
+    var mk=function(f){ return [f(r.gears[0]),f(r.gears[1])]; };
+    var rows=[['Root: form factor Y_F',mk(function(x){return fmt(x.YF,3);})],['Root: stress correction factor Y_S',mk(function(x){return fmt(x.YS,3);})],['Root stress σ_F (N/mm²)',mk(function(x){return fmt(x.sF,1);})],
+      ['Permissible root stress σ_FG (N/mm²)',mk(function(x){return fmt(x.sFG,1);})],['Root safety S_F (required '+fmt(num('SFm'),2)+')',mk(function(x){return fmt(x.SF,2)+' '+st(x.SF,num('SFm'));})],
+      ['Flank: single pair factor Z_B / Z_D',mk(function(x){return fmt(x.Z,3);})],['Flank stress σ_H (N/mm²)',mk(function(x){return fmt(x.sH,1);})],['Permissible flank stress σ_HG (N/mm²)',mk(function(x){return fmt(x.sHG,1);})],
+      ['Flank safety S_H (required '+fmt(num('SHm'),2)+')',mk(function(x){return fmt(x.SH,2)+' '+st(x.SH,num('SHm'));})]];
+    h+='<h3>Results</h3>'+table(['Check','Pinion (1)','Gear (2)'],rows.map(function(q){return [q[0],q[1][0],q[1][1]];}))+'<p class="hint">Z_H = '+fmt(r.ZH,3)+', Z_ε = '+fmt(r.Ze,3)+'. Y_F and Y_S use the load at the outer point of single tooth pair contact; Y_β = Y_B = Y_DT = 1 for spur gears.</p>';
+    el('res-str').innerHTML=h;
+  }
+  function update(){
+    var p=readP();
+    if(p.err){ setMsg('msg-geo',[p.err]); ['res-geo','res-cd','res-tol','res-str'].forEach(function(i){el(i).innerHTML='';}); return; }
+    var geo=renderGeo(p); renderCD(p); renderTol(p,geo); renderStr(geo);
+  }
+
+  /* ----- events ----- */
+  function setPre(i){ var v=el('pre'+i).value, c=(v==='X'); ['ha','hf','rf'].forEach(function(k,j){ el(k+i).readOnly=!c; if(!c){ el(k+i).value=PRE[v][j]; } }); }
+  [1,2].forEach(function(i){ el('pre'+i).addEventListener('change',function(){ setPre(i); update(); }); });
+  document.querySelectorAll('input').forEach(function(e){ e.addEventListener('input',update); });
+  var tabs=['geo','cd','tol','str'];
+  tabs.forEach(function(t){ el('tab-'+t).addEventListener('click',function(){ show(t); }); });
+  function show(t){ tabs.forEach(function(k){ el('tab-'+k).setAttribute('aria-selected',k===t?'true':'false'); el('p-'+k).hidden=(k!==t); }); }
+  el('apply-cd').addEventListener('click',function(){ if(last){ el('x1').value=+last.x1.toFixed(4); el('x2').value=+last.x2.toFixed(4); update(); show('geo'); } });
+  el('reset').addEventListener('click',function(){ el('m').value=2; el('z1').value=20; el('z2').value=50; el('alpha').value=20; el('x1').value=0; el('x2').value=0; el('pre1').value='A'; el('pre2').value='A'; setPre(1); setPre(2); update(); });
+  update();
 })();
 </script>
 </body>
